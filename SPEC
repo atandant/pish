@@ -1,0 +1,2159 @@
+pish specification
+==================
+
+Version: 0.0.1-planning
+Project version target: 0.0.1
+Status: binding project specification for initial implementation
+
+
+0. Purpose of this document
+---------------------------
+
+This file is the working specification for pish.
+
+It defines:
+
+    project identity
+    license intent
+    version meaning
+    toolchain rules
+    coding style
+    repository layout
+    internal API
+    command scope
+    command behavior
+    diagnostics
+    exit status rules
+    testing policy
+    v0.0.1 implementation phases
+
+This file is not a high-level overview.
+
+When implementation and this file disagree, the implementation is wrong
+unless this file is deliberately changed.
+
+Silent simplification is not allowed.
+
+If a behavior in this file is too difficult, not portable enough, or found
+to be wrong, the correct response is:
+
+    1. stop
+    2. explain the conflict
+    3. update this specification deliberately
+    4. then update the implementation
+
+The project should not drift by accident.
+
+
+1. Project identity
+-------------------
+
+pish is a small collection of Unix command-line utilities written in
+ACK-compatible C.
+
+pish is GNU-shaped where that is useful, POSIX-oriented where that is
+practical, and ACK-first always.
+
+pish is not a full GNU coreutils clone.
+
+pish does not attempt to implement every GNU option.
+
+pish does not treat every missing GNU extension as a bug.
+
+pish does treat documented behavior as binding.
+
+pish should feel like a small, old-school, serious Unix userland:
+
+    small source files
+    boring control flow
+    explicit error handling
+    byte-oriented I/O
+    conservative dependencies
+    no modern compiler assumptions
+    no hidden runtime framework
+
+The project identity can be summarized as:
+
+    GNU-shaped, POSIX-minded, ACK-built.
+
+
+2. Non-goals
+------------
+
+For version 0.0.1, pish is not:
+
+    a complete GNU coreutils replacement
+    a BusyBox clone
+    a libc project
+    a shell project
+    a parser-generator project
+    a Unicode text processing library
+    a locale-correct text suite
+    a Linux-only utility set
+    a modern-C showcase
+    a single-file stunt project
+
+pish should not grow a large framework before the commands need it.
+
+pish should not abstract Unix into fake objects.
+
+pish should not vendor libc functionality unless the absence of a small
+function prevents a command from being written portably.
+
+
+3. License policy
+-----------------
+
+The intended license for pish is:
+
+    GPL-2.0-only
+
+The exact LICENSE file must be supplied by the project owner.
+
+This specification does not provide legal advice.
+
+All source files added to pish must be compatible with GPL-2.0-only.
+
+No code may be copied from projects whose licenses are incompatible with
+GPL-2.0-only.
+
+Special warning:
+
+    Modern GNU coreutils code is not a source to copy from for this
+    project.
+
+Behavior may be studied.
+
+Interfaces may be compared.
+
+Documentation may be consulted.
+
+Code must be original or otherwise license-compatible.
+
+Every source file should use an SPDX license identifier for GPL-2.0-only.
+
+The top-level LICENSE file remains the authoritative full license text.
+
+Until the LICENSE file exists, implementation should not be considered
+release-ready.
+
+
+4. Version policy
+-----------------
+
+The current target version is:
+
+    0.0.1
+
+Version 0.0.1 means:
+
+    the first intentionally specified implementation release
+    not a complete userland
+    not a stable internal API promise
+    not full POSIX conformance
+    not GNU compatibility
+    ACK buildability is mandatory
+    command behavior is documented command-by-command
+
+Version 0.0.1 is complete only after all three implementation stages are
+finished.
+
+The three stages are:
+
+    Stage 1: foundation and milestone 0 commands
+    Stage 2: utility expansion
+    Stage 3: refinement, bug hunting, and tests
+
+A partial Stage 1 build is not version 0.0.1.
+
+A partial Stage 2 build is not version 0.0.1.
+
+A build that skips Stage 3 is not version 0.0.1.
+
+
+5. Toolchain policy
+-------------------
+
+ACK is the canonical compiler.
+
+ACK is the only supported compiler.
+
+gcc is not a supported compiler.
+
+clang is not a supported compiler.
+
+Code that only builds under gcc or clang is rejected.
+
+The project may use a few host tools:
+
+    make
+    POSIX sh
+    sed
+    awk
+    diff
+    cmp
+    mkdir
+    rm
+    printf
+
+The core build must not require:
+
+    gcc
+    clang
+    cmake
+    meson
+    autoconf
+    automake
+    bison
+    yacc
+    flex
+    Python
+    Perl
+    pkg-config
+
+Parser generators are not part of version 0.0.1.
+
+Generated C is not part of version 0.0.1.
+
+The build should remain understandable to someone reading a plain Makefile.
+
+
+6. Target platform assumptions
+------------------------------
+
+pish targets Unix-like ACK environments.
+
+The implementation should avoid Linux-only interfaces.
+
+The implementation should avoid GNU libc-only interfaces.
+
+The implementation should avoid BSD-only interfaces unless guarded by an
+explicit portability decision in this file.
+
+Version 0.0.1 assumes basic Unix system calls or libc wrappers exist:
+
+    open
+    close
+    read
+    write
+    stat
+    getcwd
+    malloc
+    realloc
+    free
+    errno
+    strerror
+
+If an ACK target lacks one of these interfaces, the project must decide
+whether to:
+
+    add a tiny compatibility helper
+    reduce command scope
+    mark that target unsupported
+
+Do not silently replace specified behavior with weaker behavior.
+
+
+7. C dialect policy
+-------------------
+
+pish code must be ACK-compatible C.
+
+The code must not require C99.
+
+The code must not require C11.
+
+The code must not require compiler extensions.
+
+Forbidden unless explicitly approved later:
+
+    // comments
+    mixed declarations and statements
+    variable length arrays
+    designated initializers
+    compound literals
+    inline functions
+    long long
+    variadic macros
+    __attribute__
+    typeof
+    statement expressions
+    #pragma compiler tricks
+    gcc builtins
+    clang builtins
+
+Preferred function style for maximum portability:
+
+    int
+    main(argc, argv)
+    int argc;
+    char **argv;
+    {
+            return 0;
+    }
+
+If the actual ACK configuration supports prototypes cleanly, prototypes may
+exist in headers, but source files should remain conservative.
+
+Declarations should appear at the start of a block.
+
+Control flow should be direct.
+
+Avoid clever macros.
+
+Avoid hidden allocation.
+
+Avoid callbacks unless the problem truly demands them.
+
+Avoid global mutable state except where the project deliberately defines it:
+
+    pish_progname
+    pish_getopt state
+
+
+8. Coding style
+---------------
+
+The style should be plain C, close to traditional Unix code.
+
+General rules:
+
+    one command per source file
+    one internal library concern per source file
+    small functions
+    explicit error paths
+    no unrelated refactors during command work
+    no dependency on unimplemented helpers
+    no command includes another command's .c file
+
+Indentation:
+
+    Use tabs or 8-column indentation consistently.
+
+Names:
+
+    internal project symbols use the pish_ prefix
+    checked allocation helpers use pish_x prefix
+    command-local helpers may use short static names
+    exported internal helpers must be declared in include/pish.h
+
+Examples:
+
+    pish_init
+    pish_warn_errno1
+    pish_getopt
+    pish_xmalloc
+    pish_parse_long
+    pish_full_write
+
+Avoid:
+
+    generic global names like die
+    generic global names like error
+    helper names that collide with libc
+
+Header discipline:
+
+    include only needed headers
+    keep include/pish.h small
+    do not put command-specific declarations in pish.h
+    do not put large implementations in headers
+
+Function length:
+
+    short is preferred
+    long is allowed when splitting would hide command behavior
+    do not create abstractions only to satisfy an arbitrary line count
+
+
+9. Comment policy
+-----------------
+
+Comments are required where they preserve important project decisions.
+
+pish comments explain:
+
+    behavior policy
+    portability constraints
+    historical Unix quirks
+    non-obvious error handling
+    intentionally unsupported behavior
+    ACK-specific constraints
+
+pish comments do not restate syntax.
+
+Bad comments:
+
+    /* increment i */
+    /* open the file */
+    /* check if fd is less than zero */
+
+Good comments:
+
+    /*
+     * echo is intentionally not parsed with pish_getopt().
+     * Only an exact first "-n" is treated specially; all other
+     * operands are printed literally.
+     */
+
+    /*
+     * Keep processing later operands after an input failure.
+     * cat reports a final failure status, but one bad file must
+     * not suppress output from following files.
+     */
+
+    /*
+     * Avoid strdup: it is not ISO C and is not assumed on ACK
+     * targets.
+     */
+
+Required comments:
+
+    command files with historical quirks need a file-level behavior comment
+    library helpers with important error behavior need a contract comment
+    ACK portability workarounds need a comment
+    intentionally unsupported behavior needs a comment if omission may look
+    accidental
+
+Forbidden comments:
+
+    comments that describe obvious assignments
+    comments that describe obvious loops
+    comments that promise behavior not implemented
+    large essays unrelated to maintenance
+
+
+10. Repository layout
+---------------------
+
+The project should use this structure:
+
+    pish/
+        Makefile
+        config.mk
+        README
+        LICENSE
+        SPEC
+        projectstructure.txt
+
+        include/
+            pish.h
+
+        lib/
+            prog.c
+            error.c
+            getopt.c
+            io.c
+            xalloc.c
+            xstrtol.c
+            path.c
+            mode.c
+
+        src/
+            true.c
+            false.c
+            echo.c
+            cat.c
+            pwd.c
+            basename.c
+            dirname.c
+            yes.c
+            wc.c
+            head.c
+            tee.c
+            mkdir.c
+            rmdir.c
+            touch.c
+            rm.c
+
+        tests/
+            run.sh
+
+        docs/
+            compat.txt
+            style.txt
+
+        man/
+
+The initial implementation may create files incrementally, but the final
+v0.0.1 tree should follow this shape.
+
+No one-file pish.c design.
+
+No command bundle source file.
+
+No command should include another command's .c file.
+
+
+11. Build system
+----------------
+
+The build system is make-based.
+
+Expected targets:
+
+    make
+    make clean
+    make test
+    make install
+
+The first supported build model is separate utility binaries.
+
+The build should produce:
+
+    bin/true
+    bin/false
+    bin/echo
+    bin/cat
+    bin/pwd
+    ...
+
+Object files may live under:
+
+    obj/
+
+Configuration should live in:
+
+    config.mk
+
+Canonical compiler setting:
+
+    CC = ack
+
+No gcc fallback.
+
+No clang fallback.
+
+No automatic compiler detection for version 0.0.1.
+
+The build may later support a BusyBox-style multicall binary, but that is
+not part of the first supported build target.
+
+Source should avoid choices that make a future multicall binary impossible.
+
+
+12. Binary model
+----------------
+
+Version 0.0.1 builds separate binaries.
+
+Example:
+
+    bin/cat
+    bin/echo
+    bin/pwd
+
+A future version may support:
+
+    bin/pish
+    bin/cat -> pish
+    bin/echo -> pish
+    bin/pwd -> pish
+
+The future multicall model may require command entry points:
+
+    cat_main
+    echo_main
+    pwd_main
+
+Version 0.0.1 does not require this split unless it is found to be cleaner
+during implementation.
+
+Do not over-engineer for a future multicall binary before the separate
+binaries exist.
+
+
+13. Internal API
+----------------
+
+The internal API lives in:
+
+    include/pish.h
+
+The API is private to pish.
+
+It is not a stable public library.
+
+The first internal API should be small:
+
+    extern char *pish_progname;
+
+    void pish_init(char *argv0);
+
+    void pish_warn(char *s);
+    void pish_warn1(char *s, char *a);
+    void pish_warn_errno(char *s);
+    void pish_warn_errno1(char *s, char *a);
+
+    void pish_die(char *s);
+    void pish_die1(char *s, char *a);
+    void pish_die_errno(char *s);
+    void pish_die_errno1(char *s, char *a);
+
+    extern int pish_optind;
+    extern int pish_opterr;
+    extern char *pish_optarg;
+
+    int pish_getopt(int argc, char **argv, char *opts);
+
+    void *pish_xmalloc(unsigned n);
+    void *pish_xrealloc(void *p, unsigned n);
+    char *pish_xstrdup(char *s);
+
+    int pish_parse_long(char *s, long *out);
+    int pish_parse_ulong(char *s, unsigned long *out);
+
+    int pish_full_write(int fd, char *buf, unsigned n);
+
+    int pish_is_dot_or_dotdot(char *s);
+
+Do not add helpers because they might be useful someday.
+
+Add helpers when duplicated command code becomes worse than the helper.
+
+
+14. Internal API contracts
+--------------------------
+
+pish_init:
+
+    stores printable program name
+    strips leading path components
+    never exits
+    never allocates unless deliberately changed later
+
+pish_warn:
+
+    prints "program: message" to stderr
+    does not exit
+
+pish_warn1:
+
+    prints "program: message: arg" or a documented equivalent
+    does not exit
+
+pish_warn_errno:
+
+    prints "program: message: strerror(errno)"
+    does not exit
+    must preserve enough errno behavior to report the relevant failure
+
+pish_warn_errno1:
+
+    prints "program: message: arg: strerror(errno)" or the chosen project
+    diagnostic order
+    does not exit
+
+pish_die variants:
+
+    print the matching diagnostic
+    exit with status 1 unless this specification later defines otherwise
+
+pish_getopt:
+
+    parses short options only
+    supports combined short options such as -al
+    supports option arguments using optstring colon syntax
+    supports -n5 where n requires an argument
+    supports -n 5 where n requires an argument
+    supports -- as end of options
+    returns -1 when parsing is complete
+    returns '?' on invalid option or missing option argument
+    updates pish_optind
+    sets pish_optarg when appropriate
+    does not support long options
+
+pish_xmalloc:
+
+    never returns NULL
+    exits on allocation failure
+    treats zero-size allocation as at least one byte or otherwise guarantees
+    a non-NULL result
+
+pish_xrealloc:
+
+    never returns NULL for successful allocation
+    exits on allocation failure
+    must not lose the original pointer on failure before exiting
+
+pish_xstrdup:
+
+    duplicates a NUL-terminated string
+    does not rely on libc strdup
+    exits on allocation failure
+
+pish_parse_long:
+
+    parses the entire string
+    rejects empty input
+    rejects trailing garbage
+    rejects overflow when detectable
+    returns 0 on success
+    returns -1 on failure
+    does not print diagnostics
+    does not exit
+
+pish_parse_ulong:
+
+    same as pish_parse_long, but unsigned
+    rejects negative input unless this file later explicitly allows it
+
+pish_full_write:
+
+    writes exactly n bytes unless an error occurs
+    handles short writes
+    returns 0 on success
+    returns -1 on failure
+    leaves errno from the failing write when possible
+    does not print diagnostics
+    does not exit
+
+pish_is_dot_or_dotdot:
+
+    returns nonzero for "." and ".."
+    returns zero for all other strings
+
+
+15. Memory policy
+-----------------
+
+pish uses the ACK target C library allocator.
+
+pish does not vendor malloc.
+
+pish does not implement malloc.
+
+pish does not use brk, sbrk, or mmap to implement allocation.
+
+Allowed:
+
+    malloc
+    realloc
+    free
+
+Maybe allowed after ACK verification:
+
+    calloc
+
+Not assumed:
+
+    strdup
+    getline
+    asprintf
+
+Checked helpers are used for allocations that should be fatal on failure.
+
+Streaming utilities should prefer fixed buffers.
+
+Example:
+
+    cat should not allocate just to copy a file.
+
+Use fixed-size I/O buffers where appropriate.
+
+Allocation is acceptable for:
+
+    duplicated strings
+    dynamically sized line storage when a future command requires it
+    path construction when fixed buffers would be unsafe
+
+Free memory when ownership is local and obvious.
+
+Do not contort simple exit paths only to free all memory before process
+termination.
+
+Do not hide allocations inside macros.
+
+
+16. I/O policy
+--------------
+
+pish version 0.0.1 is byte-oriented.
+
+It does not interpret Unicode.
+
+It does not validate UTF-8.
+
+It does not implement locale-aware text processing.
+
+It does not distinguish text mode and binary mode unless a target forces
+that distinction.
+
+I/O rules:
+
+    handle short writes
+    report read errors
+    report write errors
+    continue after per-input failures when command semantics allow it
+    stop after stdout write failure when continuing would be meaningless
+    do not silently truncate output
+
+stdio may be used only when it does not hide required error behavior.
+
+For core streaming commands, direct file descriptors are preferred:
+
+    open
+    read
+    write
+    close
+
+Commands must not report success after known output failure.
+
+
+17. Option parsing policy
+-------------------------
+
+Most commands use pish_getopt.
+
+Supported by the general parser:
+
+    -a
+    -l
+    -al
+    -n 5
+    -n5
+    --
+
+Not supported globally:
+
+    --help
+    --version
+    --long-option
+    --name=value
+
+Long options are not part of version 0.0.1.
+
+Unknown options are usage errors for commands that use normal option
+parsing.
+
+Usage errors exit with status 2.
+
+echo is an exception.
+
+echo does not use pish_getopt.
+
+echo treats only an exact first "-n" specially.
+
+
+18. Diagnostics policy
+----------------------
+
+Diagnostics go to stderr.
+
+Diagnostics begin with the program name.
+
+General forms:
+
+    program: message
+    program: operand: message
+    program: operand: message: strerror(errno)
+
+The exact order should be consistent across commands.
+
+No localization in version 0.0.1.
+
+No colored diagnostics.
+
+No verbose suggestions.
+
+Do not print diagnostics for successful operation.
+
+Do not print usage banners for every small error unless command-specific
+behavior says to.
+
+For version 0.0.1, a concise diagnostic is preferred.
+
+
+19. Exit status policy
+----------------------
+
+General status rules:
+
+    0 = success
+    1 = runtime failure
+    2 = usage error
+
+Runtime failure examples:
+
+    file not found
+    permission denied
+    read error
+    write error
+    getcwd failure
+    failed operation on one of several operands
+
+Usage error examples:
+
+    missing required operand
+    too many operands
+    unknown option
+    invalid numeric argument
+
+Some commands override the general rule:
+
+    true exits 0 always
+    false exits 1 always
+    echo has no usage errors in version 0.0.1
+
+Partial failure:
+
+    If a command processes multiple operands and one fails, it should
+    continue where safe and exit 1 at the end.
+
+Destructive commands:
+
+    Must be conservative.
+    Must not hide failures.
+    Must not report success after skipped required removals or changes.
+
+
+20. Compatibility policy
+------------------------
+
+Compatibility priority:
+
+    1. ACK buildability
+    2. this specification
+    3. POSIX where practical
+    4. traditional Unix behavior
+    5. selective GNU behavior
+
+If POSIX and this file disagree, this file wins until deliberately changed.
+
+If GNU behavior and this file disagree, this file wins.
+
+If behavior is unspecified here, choose the simplest behavior consistent
+with POSIX and old Unix practice.
+
+Do not add GNU options casually.
+
+Missing GNU-only options are not bugs unless this file lists them as
+supported.
+
+
+21. Utility scope for version 0.0.1
+-----------------------------------
+
+Version 0.0.1 includes:
+
+    true
+    false
+    echo
+    cat
+    pwd
+    basename
+    dirname
+    yes
+    wc
+    head
+    tee
+    mkdir
+    rmdir
+    touch
+    rm
+
+Version 0.0.1 does not include:
+
+    ls
+    cp
+    mv
+    sort
+    printf
+    test
+    [
+    date
+    chmod
+    chown
+    chgrp
+    ln
+    tail
+    cut
+    uniq
+    env
+    printenv
+
+Some of these may be added after 0.0.1.
+
+Do not sneak unplanned commands into 0.0.1.
+
+Do not claim pish provides commands not implemented.
+
+
+22. Stage 1 overview
+--------------------
+
+Stage 1 builds the foundation.
+
+Stage 1 commands:
+
+    true
+    false
+    echo
+    cat
+    pwd
+
+Stage 1 library files:
+
+    include/pish.h
+    lib/prog.c
+    lib/error.c
+    lib/getopt.c
+    lib/io.c
+    lib/xalloc.c
+    lib/xstrtol.c
+
+Stage 1 build files:
+
+    Makefile
+    config.mk
+
+Stage 1 project files:
+
+    README
+    LICENSE
+    SPEC
+
+Stage 1 proves:
+
+    ACK can build the project
+    separate binaries work
+    diagnostics are consistent
+    pish_getopt works for simple commands
+    pish_full_write handles short writes
+    basic byte-stream commands work
+    behavior comments are present where required
+
+Stage 1 is not complete until all Stage 1 commands match this file.
+
+
+23. Stage 2 overview
+--------------------
+
+Stage 2 expands pish into a useful small utility set.
+
+Stage 2 commands:
+
+    basename
+    dirname
+    yes
+    wc
+    head
+    tee
+    mkdir
+    rmdir
+    touch
+    rm
+
+Stage 2 may add:
+
+    lib/path.c
+    lib/mode.c
+
+Stage 2 must not add recursive rm.
+
+Stage 2 must not add full cp/mv/ls.
+
+Stage 2 must not pull in parser generators.
+
+Stage 2 proves:
+
+    multiple command styles can share the foundation
+    partial failure behavior is consistent
+    numeric parsing is strict
+    filesystem errors are reported correctly
+    destructive behavior remains conservative
+
+
+24. Stage 3 overview
+--------------------
+
+Stage 3 is refinement, bug hunting, and tests.
+
+Stage 3 is mandatory.
+
+Stage 3 work:
+
+    audit every command against this specification
+    fix inconsistent diagnostics
+    fix inconsistent exit statuses
+    test missing operands
+    test too many operands
+    test unknown options
+    test invalid numeric arguments
+    test empty input
+    test multiple operands
+    test partial failures
+    test -- behavior
+    test stdin behavior
+    test stdout write failures where practical
+    remove accidental modern C
+    remove unused helpers
+    verify ACK-only build assumptions
+    verify GPL-2.0-only compatibility
+    update README
+    update compatibility notes
+
+Stage 3 completion criteria:
+
+    make builds using ACK
+    make test runs
+    every v0.0.1 command has documented behavior
+    actual behavior matches documented behavior
+    known limitations are listed
+    release can be tagged v0.0.1
+
+
+25. Command specification format
+--------------------------------
+
+Each command specification should include:
+
+    name
+    purpose
+    supported invocation forms
+    options
+    operands
+    stdout behavior
+    stderr behavior
+    exit status
+    edge cases
+    intentionally unsupported features
+    implementation notes
+
+Command implementation must follow the command specification.
+
+If implementation differs, update this file deliberately.
+
+
+26. true
+--------
+
+Purpose:
+
+    Return successful status.
+
+Supported forms:
+
+    true
+    true anything...
+
+Options:
+
+    none
+
+Operands:
+
+    ignored
+
+Behavior:
+
+    writes no stdout
+    writes no stderr
+    reads no stdin
+    ignores every argument
+    exits 0
+
+Exit status:
+
+    always 0
+
+Edge cases:
+
+    true --help exits 0 and prints nothing
+    true --bad-option exits 0 and prints nothing
+    true operands exits 0 and prints nothing
+
+Implementation notes:
+
+    true.c must exist as its own file.
+    No option parsing.
+    No diagnostics.
+    pish_init is not required unless later multicall support needs it.
+
+Required file-level comment:
+
+    Explain that operands are intentionally ignored.
+
+
+27. false
+---------
+
+Purpose:
+
+    Return unsuccessful status.
+
+Supported forms:
+
+    false
+    false anything...
+
+Options:
+
+    none
+
+Operands:
+
+    ignored
+
+Behavior:
+
+    writes no stdout
+    writes no stderr
+    reads no stdin
+    ignores every argument
+    exits 1
+
+Exit status:
+
+    always 1
+
+Edge cases:
+
+    false --help exits 1 and prints nothing
+    false --bad-option exits 1 and prints nothing
+    false operands exits 1 and prints nothing
+
+Implementation notes:
+
+    false.c must exist as its own file.
+    No option parsing.
+    No diagnostics.
+    pish_init is not required unless later multicall support needs it.
+
+Required file-level comment:
+
+    Explain that operands are intentionally ignored and status is fixed.
+
+
+28. echo
+--------
+
+Purpose:
+
+    Write operands separated by spaces, followed by a newline unless
+    suppressed.
+
+Supported forms:
+
+    echo
+    echo text...
+    echo -n text...
+
+Options:
+
+    echo has no normal options.
+
+Special case:
+
+    If the first argument is exactly "-n", suppress the trailing newline.
+
+Operands:
+
+    all arguments after an exact first "-n", or all arguments otherwise
+
+Behavior:
+
+    prints operands to stdout
+    separates operands with one space
+    prints a trailing newline unless exact first "-n" was present
+    writes bytes as supplied by argv
+    does not interpret backslash escapes
+    does not validate Unicode
+    does not use pish_getopt
+
+Exit status:
+
+    0 on successful output
+    1 on write error
+
+No usage errors:
+
+    echo accepts all operands.
+
+Edge cases:
+
+    echo
+        writes newline
+
+    echo -n
+        writes nothing and exits 0
+
+    echo -n hello
+        writes "hello" with no trailing newline
+
+    echo -n -n hello
+        writes "-n hello" with no trailing newline
+
+    echo -nn hello
+        writes "-nn hello" with trailing newline
+
+    echo -- hello
+        writes "-- hello" with trailing newline
+
+    echo -e 'a\nb'
+        writes "-e a\nb" literally with trailing newline
+
+Unsupported:
+
+    -e
+    -E
+    \c
+    \n escape interpretation
+    octal escapes
+    hex escapes
+    POSIX XSI echo escape behavior
+    GNU option behavior
+
+Implementation notes:
+
+    Use pish_full_write or equivalent checked writes.
+    Do not build one large output string unnecessarily.
+    Stop and return 1 on stdout write failure.
+
+Required file-level comment:
+
+    Explain the exact "-n" rule and lack of escape processing.
+
+
+29. cat
+-------
+
+Purpose:
+
+    Concatenate files to stdout.
+
+Supported forms:
+
+    cat
+    cat file...
+    cat -
+    cat file - file
+    cat -- file...
+
+Options:
+
+    none in version 0.0.1
+
+Option parsing:
+
+    -- ends option parsing
+    any other option-looking operand before -- is an unknown option
+
+Operands:
+
+    file paths
+    - means standard input
+
+Behavior:
+
+    with no operands, copy stdin to stdout
+    with operands, process them in order
+    for "-", copy stdin at that position
+    copy bytes without transformation
+    continue after input open/read errors when later operands remain
+    return failure if any input failed
+    stop on stdout write error
+
+Exit status:
+
+    0 if all requested input was copied successfully
+    1 on open/read/write/close runtime failure
+    2 on usage error
+
+Runtime errors:
+
+    missing file
+    permission denied
+    read error
+    write error
+    close error when detected
+
+Usage errors:
+
+    unknown option such as -n
+
+Edge cases:
+
+    cat missing existing
+        reports missing
+        still processes existing
+        exits 1
+
+    cat -
+        reads stdin
+
+    cat file -
+        writes file, then stdin
+
+    cat -- -n
+        opens file named -n
+
+Unsupported:
+
+    -n
+    -b
+    -s
+    -t
+    -v
+    -A
+    -e
+    -u
+    all display transformations
+
+Implementation notes:
+
+    Prefer open/read/write/close over stdio.
+    Use a fixed-size buffer.
+    Do not allocate for normal copying.
+    Preserve per-operand diagnostics.
+    Do not claim success after write failure.
+
+Required file-level comment:
+
+    Explain byte-oriented behavior and continuation after input failures.
+
+
+30. pwd
+-------
+
+Purpose:
+
+    Print the current working directory.
+
+Supported forms:
+
+    pwd
+    pwd -L
+    pwd -P
+    pwd -LP
+    pwd -PL
+    pwd --
+
+Options:
+
+    -L logical
+    -P physical
+
+Option behavior:
+
+    options may be combined
+    last of -L or -P wins
+    -- ends option parsing
+
+Operands:
+
+    none
+
+Behavior:
+
+    default is logical if PWD validates, otherwise physical
+    -L prints PWD if PWD validates, otherwise falls back to physical
+    -P prints physical directory from getcwd
+    output ends with newline
+
+PWD validation:
+
+    PWD must exist
+    PWD must be non-empty
+    PWD must begin with /
+    stat(PWD) must succeed
+    stat(".") must succeed
+    st_dev and st_ino must match between PWD and "."
+
+Physical behavior:
+
+    use getcwd or a project-approved compatibility helper
+
+Exit status:
+
+    0 on success
+    1 on runtime failure
+    2 on usage error
+
+Runtime errors:
+
+    getcwd failure
+    stat failure when it prevents both logical and physical output
+    stdout write failure
+
+Usage errors:
+
+    unknown option
+    extra operand
+
+Edge cases:
+
+    pwd x
+        usage error, exit 2
+
+    pwd -LP
+        physical
+
+    pwd -PL
+        logical if valid, otherwise physical
+
+Unsupported:
+
+    long options
+    printing without newline
+
+Implementation notes:
+
+    Use pish_getopt.
+    Use pish_full_write for output.
+    Do not blindly trust PWD.
+
+Required file-level comment:
+
+    Explain logical PWD validation and physical fallback.
+
+
+31. basename
+------------
+
+Purpose:
+
+    Print the final pathname component.
+
+Status:
+
+    Stage 2 command.
+
+Initial supported forms:
+
+    basename path
+    basename path suffix
+
+Options:
+
+    none
+
+Behavior:
+
+    follow POSIX-like basename behavior where practical
+    remove trailing slashes except where path is all slashes
+    print final component
+    if suffix is supplied and matches the end of the component, remove it
+    print newline
+
+Exit status:
+
+    0 on success
+    1 on runtime write failure
+    2 on usage error
+
+Usage errors:
+
+    missing operand
+    too many operands
+
+Implementation notes:
+
+    Basename has historical edge cases.
+    Do not reuse a simplistic argv0 basename helper if it cannot implement
+    command behavior.
+
+
+32. dirname
+-----------
+
+Purpose:
+
+    Print the directory portion of a pathname.
+
+Status:
+
+    Stage 2 command.
+
+Initial supported forms:
+
+    dirname path
+
+Options:
+
+    none
+
+Behavior:
+
+    follow POSIX-like dirname behavior where practical
+    print "." for path without slash
+    handle root carefully
+    print newline
+
+Exit status:
+
+    0 on success
+    1 on runtime write failure
+    2 on usage error
+
+Usage errors:
+
+    missing operand
+    too many operands
+
+Implementation notes:
+
+    dirname path cleanup should be explicit.
+    Do not silently produce empty output for ordinary relative names.
+
+
+33. yes
+-------
+
+Purpose:
+
+    Repeatedly write a string to stdout.
+
+Status:
+
+    Stage 2 command.
+
+Supported forms:
+
+    yes
+    yes text...
+
+Options:
+
+    none
+
+Behavior:
+
+    with no operands, repeatedly write "y\n"
+    with operands, repeatedly write operands separated by spaces followed
+    by newline
+    stop only on write error
+
+Exit status:
+
+    1 on write error
+
+Implementation notes:
+
+    yes normally runs until stdout closes.
+    Do not treat closed pipe as success unless the project deliberately
+    defines SIGPIPE behavior later.
+
+
+34. wc
+------
+
+Purpose:
+
+    Count lines, words, and bytes.
+
+Status:
+
+    Stage 2 command.
+
+Supported forms:
+
+    wc
+    wc file...
+    wc -l file...
+    wc -w file...
+    wc -c file...
+    wc -lwc file...
+    wc -- file...
+
+Options:
+
+    -l lines
+    -w words
+    -c bytes
+
+Default:
+
+    lines, words, and bytes
+
+Behavior:
+
+    byte-oriented
+    words are separated by C-library whitespace or a project-defined byte
+    whitespace set
+    process files in order
+    no operands means stdin
+    print totals for multiple files
+
+Exit status:
+
+    0 if all inputs counted
+    1 if any input failed or output failed
+    2 on usage error
+
+Unsupported:
+
+    -m character count
+    -L max line length
+    locale-aware word boundaries
+
+
+35. head
+--------
+
+Purpose:
+
+    Print the first lines of input.
+
+Status:
+
+    Stage 2 command.
+
+Supported forms:
+
+    head
+    head file...
+    head -n count
+    head -ncount
+    head -- file...
+
+Options:
+
+    -n count
+
+Default:
+
+    10 lines
+
+Behavior:
+
+    no operands means stdin
+    count must be a non-negative decimal integer
+    count 0 prints nothing
+    multiple files are processed in order
+
+Exit status:
+
+    0 on success
+    1 on runtime failure
+    2 on usage error
+
+Unsupported:
+
+    -c
+    -q
+    -v
+    negative counts
+    old syntax such as -10
+
+
+36. tee
+-------
+
+Purpose:
+
+    Copy stdin to stdout and files.
+
+Status:
+
+    Stage 2 command.
+
+Supported forms:
+
+    tee file...
+    tee -a file...
+    tee -- file...
+
+Options:
+
+    -a append
+
+Behavior:
+
+    read stdin
+    write each block to stdout
+    write each block to every output file
+    create files if needed
+    truncate files unless -a is used
+    continue reporting failures where practical
+
+Exit status:
+
+    0 on success
+    1 on runtime failure
+    2 on usage error
+
+Unsupported:
+
+    -i signal behavior
+
+
+37. mkdir
+---------
+
+Purpose:
+
+    Create directories.
+
+Status:
+
+    Stage 2 command.
+
+Supported forms:
+
+    mkdir dir...
+    mkdir -m mode dir...
+
+Options:
+
+    -m mode
+
+Behavior:
+
+    create each named directory
+    mode is octal only in version 0.0.1
+    process multiple operands
+    report partial failures
+
+Exit status:
+
+    0 if all directories created
+    1 on runtime failure
+    2 on usage error
+
+Unsupported:
+
+    -p
+    symbolic modes
+    verbose output
+
+
+38. rmdir
+---------
+
+Purpose:
+
+    Remove empty directories.
+
+Status:
+
+    Stage 2 command.
+
+Supported forms:
+
+    rmdir dir...
+
+Options:
+
+    none
+
+Behavior:
+
+    remove each named empty directory
+    process operands in order
+    report partial failures
+
+Exit status:
+
+    0 if all directories removed
+    1 on runtime failure
+    2 on usage error
+
+Unsupported:
+
+    -p
+    ignore-fail-on-non-empty
+
+
+39. touch
+---------
+
+Purpose:
+
+    Create files or update timestamps.
+
+Status:
+
+    Stage 2 command.
+
+Supported forms:
+
+    touch file...
+
+Options:
+
+    none in version 0.0.1
+
+Behavior:
+
+    create file if missing
+    update access and modification time if possible
+    process multiple operands
+    report partial failures
+
+Exit status:
+
+    0 if all operands succeeded
+    1 on runtime failure
+    2 on usage error
+
+Unsupported:
+
+    -a
+    -m
+    -c
+    -r
+    -t
+    -d
+    custom time parsing
+
+
+40. rm
+------
+
+Purpose:
+
+    Remove directory entries.
+
+Status:
+
+    Stage 2 command.
+
+Supported forms:
+
+    rm file...
+    rm -f file...
+    rm -- file...
+
+Options:
+
+    -f force
+
+Behavior:
+
+    remove non-directory operands
+    with -f, ignore missing operands
+    without -f, report missing operands
+    reject directories
+    process multiple operands
+    report partial failures
+
+Exit status:
+
+    0 if all required removals succeeded
+    1 on runtime failure
+    2 on usage error
+
+Safety rules:
+
+    no recursive removal in version 0.0.1
+    never remove "." or ".."
+    reject directory operands
+    do not follow symlinks for recursive behavior because recursive
+    behavior does not exist yet
+
+Unsupported:
+
+    -r
+    -R
+    -i
+    -I
+    -d
+    -v
+
+Implementation notes:
+
+    rm is destructive.
+    Do not simplify safety checks.
+    Do not add recursive behavior casually.
+
+
+41. Testing policy
+------------------
+
+Tests are simple and shallow in version 0.0.1, but they must verify the
+specified contracts.
+
+Use:
+
+    POSIX sh
+    diff
+    cmp
+    printf
+    mkdir
+    rm
+
+Do not require:
+
+    Python
+    Perl
+    pytest
+    TAP framework
+    bats
+
+Tests should check:
+
+    stdout
+    stderr where practical
+    exit status
+    file creation/removal effects
+
+Stage 1 tests:
+
+    true fixed exit
+    false fixed exit
+    echo newline behavior
+    echo -n behavior
+    echo literal escapes
+    cat stdin
+    cat files
+    cat missing plus existing file
+    pwd basic output
+    pwd rejects operands
+
+Stage 2 tests:
+
+    each new command has at least basic success and basic failure tests
+    destructive commands test refusal behavior
+    numeric commands test invalid numeric input
+
+Stage 3 tests:
+
+    regression tests for every fixed bug
+    option parser edge cases
+    -- handling
+    partial failures
+    write failure where practical
+
+Tests do not replace the specification.
+
+
+42. Documentation policy
+------------------------
+
+Required for version 0.0.1:
+
+    README
+    LICENSE
+    SPEC
+    projectstructure.txt
+
+README should explain:
+
+    what pish is
+    ACK requirement
+    GPL-2.0-only license
+    command list
+    build instructions
+    compatibility limits
+
+SPEC explains behavior.
+
+projectstructure.txt remains a planning artifact.
+
+Manpages are optional for version 0.0.1.
+
+If manpages are added, they must not contradict SPEC.
+
+
+43. Release policy for 0.0.1
+----------------------------
+
+Before tagging v0.0.1:
+
+    LICENSE exists
+    README exists
+    SPEC is up to date
+    all Stage 1 commands implemented
+    all Stage 2 commands implemented
+    Stage 3 audit completed
+    make builds with ACK
+    make test runs
+    no gcc or clang requirement exists
+    no unplanned dependency exists
+    command list in README matches actual binaries
+    known limitations are documented
+
+The release should not claim:
+
+    full POSIX conformance
+    GNU coreutils compatibility
+    complete userland replacement
+
+The release may claim:
+
+    small ACK-built Unix utility collection
+    documented v0.0.1 command behavior
+    POSIX-oriented behavior where practical
+
+
+44. Change policy
+-----------------
+
+Changing this specification is allowed.
+
+Changing behavior silently is not allowed.
+
+When behavior changes:
+
+    update SPEC
+    update implementation
+    update tests if relevant
+    update README if user-facing scope changes
+
+When a command is simplified:
+
+    document the simplification
+    explain why it is acceptable
+    do not pretend the old behavior remains implemented
+
+When a command is expanded:
+
+    document the new supported behavior
+    add tests for it
+    verify ACK buildability
+
+
+45. Resolved planning decisions after initial spec
+--------------------------------------------------
+
+These decisions settle the initial open questions before Stage 1 begins.
+
+Source license markers:
+
+    Source files should use SPDX license identifiers.
+    Do not add long license banners to every small source file.
+    The top-level LICENSE file supplies the full GPL-2.0-only text.
+
+Long options:
+
+    pish does not support a project-wide --help or --version convention in
+    version 0.0.1.
+
+    Future releases may add them deliberately, but command behavior in this
+    file remains binding until changed.
+
+Multicall support:
+
+    Version 0.0.1 does not require command_main-style entry points.
+    Separate utility binaries come first.
+    Multicall support may be added later as an explicit refactor.
+
+wc word definition:
+
+    wc uses a fixed ASCII whitespace set for word separation:
+
+        space
+        tab
+        newline
+        carriage return
+        form feed
+        vertical tab
+
+    Do not use locale-sensitive ctype word behavior for version 0.0.1.
+
+pwd logical fallback:
+
+    pwd -L keeps the specified fallback to physical output when PWD is
+    invalid and physical output can still be obtained.
+
+mkdir mode option:
+
+    mkdir -m remains part of Stage 2.
+    Version 0.0.1 supports octal mode parsing only.
+
+touch timestamp support:
+
+    touch must update access and modification timestamps for version 0.0.1.
+    A target without utime or an approved equivalent is unsupported for
+    touch unless this specification is deliberately changed.

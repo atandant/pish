@@ -1,0 +1,60 @@
+pish
+====
+
+pish is a small collection of Unix command-line utilities written in
+ACK-compatible C.
+
+Project identity:
+
+    GNU-shaped, POSIX-minded, ACK-built.
+
+Version 0.0.1 is not complete yet.  The current implementation includes:
+
+    true
+    false
+    echo
+    cat
+    pwd
+    basename
+    dirname
+    yes
+    wc
+    head
+    tee
+    mkdir
+    rmdir
+    touch
+    rm
+
+Build:
+
+    make
+
+The canonical compiler is ACK.  The default compiler setting is in
+config.mk:
+
+    CC = ack
+
+Test:
+
+    make test
+
+The test suite is POSIX sh based and is split by command under tests/.
+It covers normal behavior, usage errors, partial failures, -- handling,
+and practical stdout write failures.
+
+Compatibility limits:
+
+    ACK is the canonical compiler
+    long options are not supported
+    text processing is byte-oriented
+    locale-aware word parsing is not implemented
+    rm is non-recursive
+    mkdir -m accepts octal modes only
+    touch does not support custom timestamp options
+
+License intent:
+
+    GPL-2.0-only
+
+The project owner must supply the final LICENSE text before release.

@@ -1,0 +1,253 @@
+pish project structure idea
+===========================
+
+Status: planning artifact, not final policy.
+
+Project identity
+----------------
+
+pish is a small collection of Unix command-line utilities written in
+ACK-compatible C. It follows POSIX utility behavior where practical and
+only adopts GNU behavior selectively.
+
+The project should not start as one giant pish.c file. Each utility gets
+its own source file, while repeated low-level behavior lives in a small
+internal support library.
+
+
+Top-level layout
+----------------
+
+    pish/
+        Makefile
+        config.mk
+        README
+        projectstructure.txt
+
+        include/
+            pish.h
+
+        lib/
+            prog.c
+            error.c
+            getopt.c
+            io.c
+            xalloc.c
+            xstrtol.c
+            path.c
+            mode.c
+
+        src/
+            true.c
+            false.c
+            echo.c
+            cat.c
+            pwd.c
+            mkdir.c
+            rmdir.c
+            rm.c
+            cp.c
+            mv.c
+            ls.c
+
+        tests/
+            run.sh
+            cat.sh
+            echo.sh
+            pwd.sh
+
+        docs/
+            compat.txt
+            style.txt
+
+        man/
+            cat.1
+            echo.1
+            pwd.1
+
+
+Initial structure
+-----------------
+
+The first real version can be much smaller:
+
+    pish/
+        Makefile
+        config.mk
+        README
+        projectstructure.txt
+
+        include/
+            pish.h
+
+        lib/
+            prog.c
+            error.c
+            getopt.c
+            io.c
+            xstrtol.c
+
+        src/
+            true.c
+            false.c
+            echo.c
+            cat.c
+            pwd.c
+
+        tests/
+            run.sh
+
+
+Build model
+-----------
+
+Canonical compiler:
+
+    ACK
+
+Allowed build tools:
+
+    make
+    POSIX sh
+    basic Unix tools such as sed, awk, diff, cmp, mkdir, rm, printf
+
+Not part of the core build:
+
+    gcc
+    clang
+    cmake
+    meson
+    autoconf
+    automake
+    bison
+    yacc
+    flex
+    Python
+    Perl
+    pkg-config
+
+
+Binary model
+------------
+
+Initial supported build:
+
+    separate utility binaries
+
+Example:
+
+    bin/cat
+    bin/echo
+    bin/pwd
+
+Long-term possible build:
+
+    BusyBox-style multicall pish binary
+
+Example:
+
+    bin/pish
+    bin/cat -> pish
+    bin/echo -> pish
+    bin/pwd -> pish
+
+Source should not block a future multicall build, but the first canonical
+target is separate binaries.
+
+
+Command source policy
+---------------------
+
+Each command should live in its own source file:
+
+    src/cat.c
+    src/echo.c
+    src/pwd.c
+
+Commands should not include other command .c files.
+
+Shared code should live in lib/ only when it removes repeated policy or
+repeated bug-prone code.
+
+
+Internal library scope
+----------------------
+
+The support library should abstract repeated policy, not Unix itself.
+
+Good things to centralize:
+
+    program name initialization
+    diagnostics and errno messages
+    short option parsing
+    checked allocation
+    strict numeric parsing
+    full read/write loops
+    small path helpers
+    mode parsing
+
+Things to avoid abstracting too early:
+
+    open/read/write/close into fake objects
+    stat/lstat into a broad wrapper layer
+    stdio into custom streams
+    command behavior into a large framework
+    options into declarative schemas
+    errors into complex structs
+
+
+Foundation files
+----------------
+
+    include/pish.h
+        Internal declarations shared by pish utilities.
+
+    lib/prog.c
+        Program name storage and initialization.
+
+    lib/error.c
+        warn, warnx, die, diex, and errno-based diagnostics.
+
+    lib/getopt.c
+        Small short-option parser. Supports forms like -a, -l, -al,
+        -f arg, and --.
+
+    lib/io.c
+        Correct read/write loops and fd-to-fd copying.
+
+    lib/xalloc.c
+        Checked allocation helpers.
+
+    lib/xstrtol.c
+        Strict integer parsing. No scattered atoi use.
+
+    lib/path.c
+        Basename, dot/dotdot checks, and small path helpers.
+
+    lib/mode.c
+        Octal mode parsing first. Symbolic modes later if needed.
+
+
+Tests
+-----
+
+Tests are useful, but should stay shallow and simple at first.
+
+Use POSIX sh and basic comparison tools. The test system should not define
+the project or drag in modern dependencies.
+
+
+Open questions
+--------------
+
+    Should the first source shape use command entry points like cat_main()
+    immediately, or wait until multicall support is real?
+
+    Should long options be rejected entirely at first, or accepted only for
+    a tiny project-wide set such as --help and --version?
+
+    How strict should POSIX conformance be for historically messy commands
+    such as echo, test, and printf?
+
+    Should manpages exist from the first command, or start with plain docs
+    and add manpages after behavior stabilizes?

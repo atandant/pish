@@ -1,0 +1,55 @@
+pish compatibility notes
+========================
+
+Status: v0.0.1 Stage 3 audit notes.
+
+pish is GNU-shaped and POSIX-oriented, but the specification is the binding
+compatibility target for v0.0.1.
+
+Build compatibility
+-------------------
+
+ACK is the canonical compiler.  gcc and clang are not supported build
+targets for release, though a host C compiler may be useful for local
+diagnosis when ACK is unavailable.
+
+The required build interface remains:
+
+    make
+    make test
+    make install
+    make clean
+
+Command compatibility limits
+----------------------------
+
+Long options are not supported in v0.0.1.
+
+There is no project-wide --help or --version behavior.
+
+Text utilities are byte-oriented.  They do not validate UTF-8, perform
+Unicode processing, or use locale-aware word boundaries.
+
+wc uses the fixed ASCII whitespace set listed in SPEC.
+
+head supports -n with a non-negative decimal integer.  Signed, negative,
+whitespace-prefixed, and old-style counts such as -10 are rejected.
+
+mkdir -m supports octal modes only.  Symbolic modes and -p are not
+implemented.
+
+touch creates missing files and updates timestamps with the target C
+library's utime support.  It does not support -a, -m, -c, -r, -t, -d, or
+custom timestamp parsing.
+
+rm is intentionally conservative.  It removes non-directory operands,
+supports -f, refuses "." and "..", rejects directories, and does not
+implement recursive removal.
+
+Known environment note
+----------------------
+
+In the current development environment, invoking the configured ACK command
+fails before compilation because ACK cannot find its pc86 target
+description.  This is an environment/toolchain installation issue, not a
+project fallback policy change.  The default config.mk still names ACK.
