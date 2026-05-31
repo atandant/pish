@@ -2,8 +2,16 @@
 
 #include "pish.h"
 
+#include <errno.h>
 #include <fcntl.h>
 #include <unistd.h>
+
+/*
+ * tee opens each output path with O_WRONLY|O_CREAT.  It does not use
+ * O_NOFOLLOW: a symlink at a named output path will be followed and the
+ * link target truncated (or appended to).  Treat tee output paths as
+ * trusted; do not point tee at attacker-writable directories.
+ */
 
 int
 main(argc, argv)
@@ -51,6 +59,8 @@ char **argv;
 	for (;;) {
 		n = read(0, buf, sizeof(buf));
 		if (n < 0) {
+			if (errno == EINTR)
+				continue;
 			pish_warn_errno("read");
 			status = 1;
 			break;

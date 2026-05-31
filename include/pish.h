@@ -3,6 +3,8 @@
 #ifndef PISH_H
 #define PISH_H
 
+#include <stddef.h>
+
 extern char *pish_progname;
 
 void pish_init(char *argv0);
@@ -23,8 +25,8 @@ extern char *pish_optarg;
 
 int pish_getopt(int argc, char **argv, char *opts);
 
-void *pish_xmalloc(unsigned n);
-void *pish_xrealloc(void *p, unsigned n);
+void *pish_xmalloc(size_t n);
+void *pish_xrealloc(void *p, size_t n);
 char *pish_xstrdup(char *s);
 
 int pish_parse_long(char *s, long *out);

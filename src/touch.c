@@ -6,6 +6,15 @@
 #include <unistd.h>
 #include <utime.h>
 
+/*
+ * O_NONBLOCK is requested when opening so that touching an existing FIFO
+ * (or any open-blocking device) returns ENXIO or proceeds immediately
+ * instead of hanging the utility.  Without it an unprivileged user can
+ * plant a FIFO at a predictable touch target and stall a service.  The
+ * flag is irrelevant for the regular-file case and is not used for
+ * writing, only for the create-or-open step before utime(2).
+ */
+
 int
 main(argc, argv)
 int argc;
@@ -27,7 +36,8 @@ char **argv;
 
 	status = 0;
 	while (pish_optind < argc) {
-		fd = open(argv[pish_optind], O_WRONLY | O_CREAT, 0666);
+		fd = open(argv[pish_optind],
+		    O_WRONLY | O_CREAT | O_NONBLOCK, 0666);
 		if (fd < 0) {
 			pish_warn_errno1("open", argv[pish_optind]);
 			status = 1;

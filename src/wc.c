@@ -2,6 +2,7 @@
 
 #include "pish.h"
 
+#include <errno.h>
 #include <fcntl.h>
 #include <stdio.h>
 #include <string.h>
@@ -35,8 +36,11 @@ struct counts *c;
 	inword = 0;
 	for (;;) {
 		n = read(fd, buf, sizeof(buf));
-		if (n < 0)
+		if (n < 0) {
+			if (errno == EINTR)
+				continue;
 			return -1;
+		}
 		if (n == 0)
 			return 0;
 		c->bytes += n;

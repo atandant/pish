@@ -2,6 +2,7 @@
 
 #include "pish.h"
 
+#include <errno.h>
 #include <fcntl.h>
 #include <string.h>
 #include <unistd.h>
@@ -20,8 +21,11 @@ unsigned long lines;
 	seen = 0;
 	for (;;) {
 		n = read(fd, &ch, 1);
-		if (n < 0)
+		if (n < 0) {
+			if (errno == EINTR)
+				continue;
 			return -1;
+		}
 		if (n == 0)
 			return 0;
 		if (pish_full_write(1, &ch, 1) < 0)

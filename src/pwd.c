@@ -34,7 +34,7 @@ char *pwd;
 static char *
 physical_pwd()
 {
-	unsigned n;
+	size_t n;
 	char *buf;
 
 	n = 256;
@@ -45,6 +45,15 @@ physical_pwd()
 			return buf;
 		if (errno != ERANGE) {
 			free(buf);
+			return 0;
+		}
+		/*
+		 * Guard the doubling so an enormous cwd cannot wrap n to
+		 * zero and loop allocating one-byte buffers forever.
+		 */
+		if (n > (size_t)-1 / 2) {
+			free(buf);
+			errno = ENAMETOOLONG;
 			return 0;
 		}
 		n *= 2;

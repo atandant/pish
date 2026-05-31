@@ -2,12 +2,20 @@
 
 #include "pish.h"
 
+#include <stddef.h>
 #include <stdlib.h>
 #include <string.h>
 
+/*
+ * Allocation helpers use size_t for the byte count so that callers may
+ * pass sizeof()-derived expressions without a narrowing conversion.  An
+ * unsigned int prototype would silently truncate large requests on LP64
+ * systems and turn a CWE-190 overflow into an undersized buffer.
+ */
+
 void *
 pish_xmalloc(n)
-unsigned n;
+size_t n;
 {
 	void *p;
 
@@ -22,7 +30,7 @@ unsigned n;
 void *
 pish_xrealloc(p, n)
 void *p;
-unsigned n;
+size_t n;
 {
 	void *q;
 
@@ -39,7 +47,7 @@ pish_xstrdup(s)
 char *s;
 {
 	char *p;
-	unsigned n;
+	size_t n;
 
 	n = strlen(s) + 1;
 	p = pish_xmalloc(n);
