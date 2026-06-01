@@ -14,6 +14,38 @@
 
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
+#include <sys/stat.h>
+
+static int
+check_fmt(desc, mode, want)
+char *desc;
+unsigned mode;
+char *want;
+{
+	char out[11];
+
+	pish_fmt_mode(mode, out);
+	if (strcmp(out, want) == 0) {
+		printf("ok - %s\n", desc);
+		return 0;
+	}
+	printf("not ok - %s\n", desc);
+	return 1;
+}
+
+static int
+selftest()
+{
+	int fail;
+
+	fail = 0;
+	fail |= check_fmt("fmt mode regular executable", S_IFREG | 0755, "-rwxr-xr-x");
+	fail |= check_fmt("fmt mode directory private", S_IFDIR | 0700, "drwx------");
+	fail |= check_fmt("fmt mode setuid executable", S_IFREG | S_ISUID | 0755, "-rwsr-xr-x");
+	fail |= check_fmt("fmt mode sticky without execute", S_IFDIR | S_ISVTX | 0666, "drw-rw-rwT");
+	return fail;
+}
 
 int
 main(argc, argv)
@@ -24,6 +56,8 @@ char **argv;
 	unsigned long m;
 	char *end;
 
+	if (argc == 1)
+		return selftest();
 	if (argc != 2) {
 		printf("err\n");
 		return 0;

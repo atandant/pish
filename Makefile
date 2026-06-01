@@ -6,7 +6,8 @@ BINS = bin/true bin/false bin/echo bin/cat bin/pwd bin/basename bin/dirname bin/
 
 # Library test helpers built only for `make test`; never installed.
 # See SPEC §41 (library unit tests).
-TEST_BINS = tests/bin/t_parse_mode tests/bin/t_fmt_mode tests/bin/t_fmt_time tests/bin/t_dir tests/bin/t_idname
+TEST_SRCS = tests/src/t_parse_mode.c tests/src/t_fmt_mode.c tests/src/t_fmt_time.c tests/src/t_dir.c tests/src/t_idname.c
+TEST_BINS = $(TEST_SRCS:tests/src/%.c=tests/bin/%)
 
 all: $(BINS)
 

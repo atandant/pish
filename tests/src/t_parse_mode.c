@@ -12,6 +12,41 @@
 #include "pish.h"
 
 #include <stdio.h>
+#include <string.h>
+
+static int
+check_parse(desc, in, want, ok_parse)
+char *desc;
+char *in;
+unsigned want;
+int ok_parse;
+{
+	unsigned got;
+	int r;
+
+	r = pish_parse_octal_mode(in, &got);
+	if ((ok_parse && r == 0 && got == want) || (!ok_parse && r < 0)) {
+		printf("ok - %s\n", desc);
+		return 0;
+	}
+	printf("not ok - %s\n", desc);
+	return 1;
+}
+
+static int
+selftest()
+{
+	int fail;
+
+	fail = 0;
+	fail |= check_parse("parse mode accepts plain octal", "755", 0755, 1);
+	fail |= check_parse("parse mode accepts leading zero", "0755", 0755, 1);
+	fail |= check_parse("parse mode accepts bare zero", "0", 0, 1);
+	fail |= check_parse("parse mode rejects invalid digit", "778", 0, 0);
+	fail |= check_parse("parse mode rejects empty input", "", 0, 0);
+	fail |= check_parse("parse mode rejects oversized mode", "10000", 0, 0);
+	return fail;
+}
 
 int
 main(argc, argv)
@@ -20,6 +55,8 @@ char **argv;
 {
 	unsigned v;
 
+	if (argc == 1)
+		return selftest();
 	if (argc != 2) {
 		printf("err\n");
 		return 0;

@@ -20,6 +20,40 @@
 #include <stdlib.h>
 #include <string.h>
 
+static int
+check_name(desc, got, want)
+char *desc;
+char *got;
+char *want;
+{
+	if (got != 0 && strcmp(got, want) == 0) {
+		printf("ok - %s\n", desc);
+		return 0;
+	}
+	printf("not ok - %s\n", desc);
+	return 1;
+}
+
+static int
+selftest()
+{
+	unsigned missing;
+	char *name;
+	int fail;
+
+	fail = 0;
+	missing = (unsigned)4294967290UL;
+	name = pish_uid_name(missing);
+	fail |= check_name("uid name falls back to decimal id", name, "4294967290");
+	name = pish_uid_name(missing);
+	fail |= check_name("uid name returns cached fallback", name, "4294967290");
+	name = pish_gid_name(missing);
+	fail |= check_name("gid name falls back to decimal id", name, "4294967290");
+	name = pish_gid_name(missing);
+	fail |= check_name("gid name returns cached fallback", name, "4294967290");
+	return fail;
+}
+
 int
 main(argc, argv)
 int argc;
@@ -30,6 +64,8 @@ char **argv;
 	char *name;
 	int is_uid;
 
+	if (argc == 1)
+		return selftest();
 	if (argc < 3) {
 		fprintf(stderr, "usage: t_idname uid|gid <id> ...\n");
 		return 2;

@@ -14,4 +14,10 @@ for t in "$root"/tests/*.sh; do
 	PISH_ROOT=$root PISH_TEST_LIB=$root/tests/lib.sh sh "$t" || fail=1
 done
 
+for t in "$root"/tests/bin/*; do
+	test -f "$t" || continue
+	test -x "$t" || continue
+	PISH_ROOT=$root TZ=UTC0 "$t" || fail=1
+done
+
 exit "$fail"

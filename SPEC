@@ -2051,7 +2051,11 @@ Library unit tests (added for 0.0.2):
     under tests/src/.  These binaries are built by "make test", are
     never installed, and are not part of the user-facing command set.
     Each helper is a thin CLI wrapper that prints a deterministic
-    result for given input so a POSIX-sh test script can diff it.
+    result for given input.
+
+    When invoked with no operands, each helper runs its own deterministic
+    unit checks and exits non-zero on failure.  The test runner executes
+    every executable under tests/bin/ after the POSIX-sh command tests.
 
     Helper binaries follow the naming convention t_<subject>.
 

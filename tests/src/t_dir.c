@@ -21,6 +21,59 @@
 
 #define MAX_ENT 256
 
+static int
+selftest()
+{
+	struct pish_dir *d;
+	char *name;
+	int saw_dot;
+	int saw_dotdot;
+	int fail;
+
+	fail = 0;
+	d = pish_dir_open(".");
+	if (d == 0) {
+		printf("not ok - dir opens current directory\n");
+		return 1;
+	}
+	printf("ok - dir opens current directory\n");
+
+	saw_dot = 0;
+	saw_dotdot = 0;
+	while ((name = pish_dir_next(d)) != 0) {
+		if (strcmp(name, ".") == 0)
+			saw_dot = 1;
+		if (strcmp(name, "..") == 0)
+			saw_dotdot = 1;
+	}
+	if (pish_dir_error(d) == 0)
+		printf("ok - dir iteration reaches eof cleanly\n");
+	else {
+		printf("not ok - dir iteration reaches eof cleanly\n");
+		fail = 1;
+	}
+	if (saw_dot && saw_dotdot)
+		printf("ok - dir iteration includes dot entries\n");
+	else {
+		printf("not ok - dir iteration includes dot entries\n");
+		fail = 1;
+	}
+	if (pish_dir_close(d) == 0)
+		printf("ok - dir closes cleanly\n");
+	else {
+		printf("not ok - dir closes cleanly\n");
+		fail = 1;
+	}
+
+	if (pish_dir_open("./no-such-pish-test-directory") == 0)
+		printf("ok - dir open reports missing directory\n");
+	else {
+		printf("not ok - dir open reports missing directory\n");
+		fail = 1;
+	}
+	return fail;
+}
+
 int
 main(argc, argv)
 int argc;
@@ -35,6 +88,8 @@ char **argv;
 	char *names[MAX_ENT];
 	char *tmp;
 
+	if (argc == 1)
+		return selftest();
 	if (argc != 2) {
 		fprintf(stderr, "usage: t_dir <path>\n");
 		return 2;
