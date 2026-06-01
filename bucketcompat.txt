@@ -11,6 +11,9 @@ The goal is not to support every compiler by accident.  The goal is to know
 which combinations work, which fail, and which need explicit compatibility
 profiles.
 
+also from author, burn ack linux386, it has been fucking going aganist
+every assumption, burn it with fire, please.
+
 
 Rules
 -----
