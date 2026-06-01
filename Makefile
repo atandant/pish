@@ -1,4 +1,8 @@
+ifneq ($(wildcard config.autogen.mk),)
+CONFIG ?= config.autogen.mk
+else
 CONFIG ?= config.mk
+endif
 include $(CONFIG)
 
 COMMANDS = true false echo cat pwd basename dirname yes wc head tee mkdir rmdir touch rm
@@ -43,8 +47,10 @@ test: all $(TEST_BINS)
 install: all
 	mkdir -p $(DESTDIR)$(PREFIX)/bin
 	for c in $(COMMANDS); do cp bin/$$c $(DESTDIR)$(PREFIX)/bin/$$c; done
-
 clean:
 	rm -f $(BINS) obj/*.o obj/compat/ack-linux386/*.o $(TEST_BINS) tests/obj/*.o
 
-.PHONY: all test install clean
+configure probe:
+	sh check-cc.sh > config.autogen.mk
+
+.PHONY: all test install clean configure probe

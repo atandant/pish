@@ -3,3 +3,7 @@ obj/*
 toolchain/ack/*
 toolchain/temp/*
 *.o
+tests/bin/*
+tests/obj*.o
+config.autogen.mk
+tests/tmp/

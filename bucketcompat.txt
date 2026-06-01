@@ -44,7 +44,7 @@ Build profiles
 
         config.gcc.mk
 
-[ ] Add tcc profile after testing:
+[x] Add tcc profile after testing:
 
         config.tcc.mk
 
@@ -62,13 +62,13 @@ Build profiles
 Probe script
 ------------
 
-[ ] Add a POSIX sh probe script:
+[x] Add a POSIX sh probe script (in root directory for now):
 
-        tools/check-cc.sh
+        check-cc.sh
 
-[ ] Probe compile-only support for ACK-compatible C syntax.
+[x] Probe compile-only support for ACK-compatible C syntax.
 
-[ ] Probe link support for:
+[x] Probe link support for:
 
         open
         close
@@ -87,7 +87,7 @@ Probe script
         getpwuid
         getgrgid
 
-[ ] Probe header availability for:
+[x] Probe header availability for:
 
         dirent.h
         errno.h
@@ -99,9 +99,9 @@ Probe script
         unistd.h
         utime.h
 
-[ ] Make probes report results only.
+[x] Make probes report results only.
 
-[ ] Do not let probes rewrite config.mk.
+[x] Do not let probes rewrite config.mk.
 
 
 Compatibility matrix
@@ -121,7 +121,7 @@ Compatibility matrix
 
 [x] Record gcc on the current Linux host.
 
-[ ] Record tcc on Linux.
+[x] Record tcc on Linux.
 
 [ ] Record pcc on Linux.
 
