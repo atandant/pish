@@ -18,17 +18,17 @@ every assumption, burn it with fire, please.
 Rules
 -----
 
-[ ] Keep the default build free of compatibility header shadowing.
+[x] Keep the default build free of compatibility header shadowing.
 
-[ ] Keep target-specific headers under include/compat/<target>/.
+[x] Keep target-specific headers under include/compat/<target>/.
 
-[ ] Keep target-specific C wrappers under lib/compat/<target>/.
+[x] Keep target-specific C wrappers under lib/compat/<target>/.
 
-[ ] Enable compatibility code only through an explicit config file.
+[x] Enable compatibility code only through an explicit config file.
 
-[ ] Do not add automatic compiler fallback.
+[x] Do not add automatic compiler fallback.
 
-[ ] Do not silently weaken command behavior to make a target pass.
+[x] Do not silently weaken command behavior to make a target pass.
 
 [ ] Update SPEC deliberately when a compatibility decision changes behavior.
 
@@ -40,7 +40,7 @@ Build profiles
 
         config.ack-linux386.mk
 
-[ ] Add documented gcc local-development profile:
+[x] Add documented gcc local-development profile:
 
         config.gcc.mk
 
@@ -54,7 +54,7 @@ Build profiles
 
 [ ] Add bcc profile only after choosing the exact bcc target environment.
 
-[ ] Document how to run a profile:
+[x] Document how to run a profile:
 
         make CONFIG=config.<name>.mk test
 
@@ -107,9 +107,9 @@ Probe script
 Compatibility matrix
 --------------------
 
-[ ] Add docs/toolchains.txt.
+[x] Add docs/toolchains.txt.
 
-[ ] Track each tested combination with:
+[x] Track each tested combination with:
 
         compiler
         compiler version
@@ -119,13 +119,13 @@ Compatibility matrix
         test result
         notes
 
-[ ] Record gcc on the current Linux host.
+[x] Record gcc on the current Linux host.
 
 [ ] Record tcc on Linux.
 
 [ ] Record pcc on Linux.
 
-[ ] Record ACK linux386:
+[x] Record ACK linux386:
 
         builds pish binaries
         generated binaries currently fail at runtime with SIGSYS
@@ -177,17 +177,17 @@ Old compiler audit
 Test strategy
 -------------
 
-[ ] Keep tests POSIX sh only.
+[x] Keep tests POSIX sh only.
 
-[ ] Add a way to run tests for a selected profile:
+[x] Add a way to run tests for a selected profile:
 
         make CONFIG=config.<name>.mk test
 
 [ ] Add a local helper to test installed compilers when present.
 
-[ ] Do not make optional compilers mandatory for the normal test path.
+[x] Do not make optional compilers mandatory for the normal test path.
 
-[ ] Record known failures instead of hiding them.
+[x] Record known failures instead of hiding them.
 
 
 Release gate

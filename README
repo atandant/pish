@@ -34,6 +34,10 @@ The default local development compiler is set in config.mk:
 
     CC = gcc
 
+The equivalent explicit gcc profile is:
+
+    make CONFIG=config.gcc.mk test
+
 ACK is the canonical compiler, but the linux386 ACK profile is currently
 explicit opt-in:
 
