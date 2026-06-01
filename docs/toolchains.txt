@@ -12,8 +12,8 @@ compiler        profile                  host/runtime       build   tests   stat
 ---------------------------------------------------------------------------------
 gcc 15.2.1      config.mk                Linux x86_64 WSL2  yes     yes     local development
 gcc 15.2.1      config.gcc.mk            Linux x86_64 WSL2  yes     yes     local development
+tcc 0.9.28rc    config.tcc.mk            Linux x86_64 WSL2  yes     yes     local development
 ACK linux386    config.ack-linux386.mk   Linux i386 ELF     yes     no      experimental
-tcc             none yet                 unknown            no      no      untested
 pcc             none yet                 unknown            no      no      untested
 bcc             none yet                 unknown            no      no      target undecided
 
@@ -27,5 +27,5 @@ ACK remains the canonical compiler policy target, but the ACK linux386 profile
 is experimental because generated binaries currently fail at runtime with
 SIGSYS in this environment.
 
-tcc, pcc, and bcc profiles should be added only after testing the exact
-compiler and target runtime.
+pcc and bcc profiles should be added only after testing the exact compiler
+and target runtime.

@@ -38,6 +38,10 @@ The equivalent explicit gcc profile is:
 
     make CONFIG=config.gcc.mk test
 
+A tested tcc local-development profile is also available:
+
+    make CONFIG=config.tcc.mk test
+
 ACK is the canonical compiler, but the linux386 ACK profile is currently
 explicit opt-in:
 

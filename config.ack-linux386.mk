@@ -1,3 +1,5 @@
+#this is deprecated for now, till we figure out on how to
+#sort this out.
 CC = toolchain/ack/bin/ack
 CFLAGS = -mlinux386 -ansi -Iinclude/compat/ack-linux386 -Iinclude
 LDFLAGS = -mlinux386
