@@ -1,0 +1,202 @@
+pish compatibility bucket list
+==============================
+
+Purpose
+-------
+
+This file tracks work needed to make pish build predictably across old,
+small, and unusual C toolchains without repeating the ACK linux386 surprise.
+
+The goal is not to support every compiler by accident.  The goal is to know
+which combinations work, which fail, and which need explicit compatibility
+profiles.
+
+
+Rules
+-----
+
+[ ] Keep the default build free of compatibility header shadowing.
+
+[ ] Keep target-specific headers under include/compat/<target>/.
+
+[ ] Keep target-specific C wrappers under lib/compat/<target>/.
+
+[ ] Enable compatibility code only through an explicit config file.
+
+[ ] Do not add automatic compiler fallback.
+
+[ ] Do not silently weaken command behavior to make a target pass.
+
+[ ] Update SPEC deliberately when a compatibility decision changes behavior.
+
+
+Build profiles
+--------------
+
+[x] Add explicit ACK linux386 profile:
+
+        config.ack-linux386.mk
+
+[ ] Add documented gcc local-development profile:
+
+        config.gcc.mk
+
+[ ] Add tcc profile after testing:
+
+        config.tcc.mk
+
+[ ] Add pcc profile after testing:
+
+        config.pcc.mk
+
+[ ] Add bcc profile only after choosing the exact bcc target environment.
+
+[ ] Document how to run a profile:
+
+        make CONFIG=config.<name>.mk test
+
+
+Probe script
+------------
+
+[ ] Add a POSIX sh probe script:
+
+        tools/check-cc.sh
+
+[ ] Probe compile-only support for ACK-compatible C syntax.
+
+[ ] Probe link support for:
+
+        open
+        close
+        read
+        write
+        unlink
+        rmdir
+        getcwd
+        stat
+        mkdir
+        chmod
+        utime
+        opendir
+        readdir
+        closedir
+        getpwuid
+        getgrgid
+
+[ ] Probe header availability for:
+
+        dirent.h
+        errno.h
+        fcntl.h
+        grp.h
+        pwd.h
+        sys/stat.h
+        sys/types.h
+        unistd.h
+        utime.h
+
+[ ] Make probes report results only.
+
+[ ] Do not let probes rewrite config.mk.
+
+
+Compatibility matrix
+--------------------
+
+[ ] Add docs/toolchains.txt.
+
+[ ] Track each tested combination with:
+
+        compiler
+        compiler version
+        host OS
+        libc or target runtime
+        build result
+        test result
+        notes
+
+[ ] Record gcc on the current Linux host.
+
+[ ] Record tcc on Linux.
+
+[ ] Record pcc on Linux.
+
+[ ] Record ACK linux386:
+
+        builds pish binaries
+        generated binaries currently fail at runtime with SIGSYS
+
+[ ] Record bcc only after exact bcc variant and target are known.
+
+
+ACK linux386 follow-up
+----------------------
+
+[x] Move ACK linux386 compatibility headers out of global include/.
+
+[x] Move ACK linux386 compatibility wrappers out of global lib/.
+
+[x] Make ACK linux386 compatibility opt-in through config.ack-linux386.mk.
+
+[ ] Identify which syscall causes ACK linux386 binaries to die with SIGSYS.
+
+[ ] Decide whether the SIGSYS problem belongs in pish, ACK config, or the host
+    execution environment.
+
+[ ] If ACK linux386 remains supported, add a short document explaining its
+    current runtime limitations.
+
+
+Old compiler audit
+------------------
+
+[ ] Audit source for assumptions about int width.
+
+[ ] Audit source for assumptions about unsigned long width.
+
+[ ] Audit source for pointer/integer casts.
+
+[ ] Audit use of size_t where ACK or old compilers may expose narrow types.
+
+[ ] Audit function declarations for old compiler warnings that indicate real
+    type mismatches.
+
+[ ] Check whether const usage causes problems for target compilers.
+
+[ ] Check whether void * usage causes problems for target compilers.
+
+[ ] Check whether enum constants and octal mode constants fit target int.
+
+[ ] Check whether large stack buffers are acceptable for small targets.
+
+
+Test strategy
+-------------
+
+[ ] Keep tests POSIX sh only.
+
+[ ] Add a way to run tests for a selected profile:
+
+        make CONFIG=config.<name>.mk test
+
+[ ] Add a local helper to test installed compilers when present.
+
+[ ] Do not make optional compilers mandatory for the normal test path.
+
+[ ] Record known failures instead of hiding them.
+
+
+Release gate
+------------
+
+[ ] Before release, decide which profiles are supported.
+
+[ ] Before release, decide which profiles are experimental.
+
+[ ] README must distinguish supported, experimental, and local diagnostic
+    compiler paths.
+
+[ ] SPEC must remain binding for all supported profiles.
+
+[ ] Experimental profiles must not weaken the default build or tests.
