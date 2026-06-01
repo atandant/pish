@@ -1,8 +1,10 @@
-include config.mk
+CONFIG ?= config.mk
+include $(CONFIG)
 
 COMMANDS = true false echo cat pwd basename dirname yes wc head tee mkdir rmdir touch rm
-LIB_OBJS = obj/prog.o obj/error.o obj/getopt.o obj/io.o obj/xalloc.o obj/xstrtol.o obj/path.o obj/mode.o obj/dir.o obj/stat.o obj/time.o obj/idname.o
+LIB_OBJS = obj/prog.o obj/error.o obj/getopt.o obj/io.o obj/xalloc.o obj/xstrtol.o obj/path.o obj/mode.o obj/dir.o obj/stat.o obj/time.o obj/idname.o $(COMPAT_OBJS)
 BINS = bin/true bin/false bin/echo bin/cat bin/pwd bin/basename bin/dirname bin/yes bin/wc bin/head bin/tee bin/mkdir bin/rmdir bin/touch bin/rm
+LINK_SRCS =
 
 # Library test helpers built only for `make test`; never installed.
 # See SPEC §41 (library unit tests).
@@ -13,7 +15,7 @@ all: $(BINS)
 
 bin/%: obj/%.o $(LIB_OBJS)
 	mkdir -p bin
-	$(CC) $(LDFLAGS) -o $@ obj/$*.o $(LIB_OBJS)
+	$(CC) $(LDFLAGS) -o $@ $(LINK_SRCS) obj/$*.o $(LIB_OBJS)
 
 obj/%.o: src/%.c include/pish.h
 	mkdir -p obj
@@ -23,9 +25,13 @@ obj/%.o: lib/%.c include/pish.h
 	mkdir -p obj
 	$(CC) $(CFLAGS) -c -o $@ lib/$*.c
 
+obj/compat/ack-linux386/%.o: lib/compat/ack-linux386/%.c
+	mkdir -p obj/compat/ack-linux386
+	$(CC) $(CFLAGS) -c -o $@ lib/compat/ack-linux386/$*.c
+
 tests/bin/%: tests/obj/%.o $(LIB_OBJS)
 	mkdir -p tests/bin
-	$(CC) $(LDFLAGS) -o $@ tests/obj/$*.o $(LIB_OBJS)
+	$(CC) $(LDFLAGS) -o $@ $(LINK_SRCS) tests/obj/$*.o $(LIB_OBJS)
 
 tests/obj/%.o: tests/src/%.c include/pish.h
 	mkdir -p tests/obj
@@ -39,6 +45,6 @@ install: all
 	for c in $(COMMANDS); do cp bin/$$c $(DESTDIR)$(PREFIX)/bin/$$c; done
 
 clean:
-	rm -f $(BINS) obj/*.o $(TEST_BINS) tests/obj/*.o
+	rm -f $(BINS) obj/*.o obj/compat/ack-linux386/*.o $(TEST_BINS) tests/obj/*.o
 
 .PHONY: all test install clean

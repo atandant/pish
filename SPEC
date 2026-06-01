@@ -217,6 +217,38 @@ Generated C is not part of version 0.0.1.
 
 The build should remain understandable to someone reading a plain Makefile.
 
+Toolchain bootstrap
+-------------------
+
+The repository may include a helper script for obtaining and building ACK
+under:
+
+    toolchain/
+
+This script is not the pish core build.  It may use ACK's own host build
+requirements, including a host C compiler, flex, yacc, Lua with lua-posix,
+Python 3, git, and GNU make, because those tools build ACK rather than pish.
+
+The expected local layout is:
+
+    toolchain/downloadtoolchain.sh
+    toolchain/temp/
+    toolchain/ack/
+
+toolchain/temp/ and toolchain/ack/ are local build/install directories and
+must not be committed.
+
+The bootstrap should build an ACK linux386 toolchain usable as:
+
+    toolchain/ack/bin/ack -mlinux386
+
+The ACK linux386 build is selected explicitly:
+
+    make CONFIG=config.ack-linux386.mk
+
+The release build must continue to use ACK only.  It must not detect gcc or
+clang, fall back to host compilers, or invoke the ACK bootstrap implicitly.
+
 
 6. Target platform assumptions
 ------------------------------
@@ -243,6 +275,32 @@ Version 0.0.1 assumes basic Unix system calls or libc wrappers exist:
     free
     errno
     strerror
+
+ACK linux386 does not provide <dirent.h>.  For version 0.0.1, the explicit
+ACK linux386 profile may provide a small compatibility header and
+implementation for:
+
+    DIR
+    struct dirent
+    opendir
+    readdir
+    closedir
+
+This compatibility layer is deliberately narrow.  Only struct dirent.d_name
+is part of the project contract, and the implementation may be specific to
+the configured ACK linux386 target.
+
+ACK linux386 also lacks some POSIX headers and wrappers used by v0.0.1
+commands.  The explicit ACK linux386 profile may provide narrow compatibility
+definitions for the configured ACK linux386 target when the underlying Linux
+system call exists.  These headers must expose only interfaces used by pish or
+required by the specified tests; they are not a general libc replacement.
+They must live under include/compat/ack-linux386 and must not shadow host
+system headers in the default build.
+
+For getpwuid and getgrgid on ACK linux386, pish may provide implementations
+that always report no database entry.  The required project behavior is then
+the documented decimal uid/gid fallback.
 
 Version 0.0.2 adds, for directory-aware utilities:
 
@@ -537,7 +595,12 @@ Configuration should live in:
 
 Canonical compiler setting:
 
-    CC = ack
+    CC = toolchain/ack/bin/ack
+
+Canonical ACK flags:
+
+    CFLAGS = -mlinux386 -ansi -Iinclude/compat/ack-linux386 -Iinclude
+    LDFLAGS = -mlinux386
 
 No gcc fallback.
 

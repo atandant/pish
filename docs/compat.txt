@@ -13,6 +13,29 @@ ACK is the canonical compiler.  gcc and clang are not supported build
 targets for release, though a host C compiler may be useful for local
 diagnosis when ACK is unavailable.
 
+The default config.mk is a local development configuration.  The ACK linux386
+configuration is explicit:
+
+    make CONFIG=config.ack-linux386.mk
+
+The repository provides a bootstrap script:
+
+    sh toolchain/downloadtoolchain.sh
+
+This script downloads upstream ACK, builds the linux386 platform, and installs
+it into toolchain/ack.  The bootstrap may require ACK's own host build
+dependencies, including a host C compiler, flex, yacc, Lua with lua-posix,
+Python 3, git, and GNU make.  These dependencies do not become pish build
+dependencies.
+
+ACK linux386 compatibility headers and wrappers live under:
+
+    include/compat/ack-linux386/
+    lib/compat/ack-linux386/
+
+They are enabled only by config.ack-linux386.mk and must not shadow host
+system headers during the default build.
+
 The required build interface remains:
 
     make
@@ -49,7 +72,9 @@ implement recursive removal.
 Known environment note
 ----------------------
 
-In the current development environment, invoking the configured ACK command
-fails before compilation because ACK cannot find its pc86 target
-description.  This is an environment/toolchain installation issue, not a
-project fallback policy change.  The default config.mk still names ACK.
+The configured ACK command targets linux386:
+
+    toolchain/ack/bin/ack -mlinux386
+
+If toolchain/ack/bin/ack is missing, run the bootstrap script before building
+pish with CONFIG=config.ack-linux386.mk.

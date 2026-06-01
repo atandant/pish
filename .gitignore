@@ -1,2 +1,5 @@
 bin/*
 obj/*
+toolchain/ack/*
+toolchain/temp/*
+*.o

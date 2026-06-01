@@ -30,10 +30,21 @@ Build:
 
     make
 
-The canonical compiler is ACK.  The default compiler setting is in
-config.mk:
+The default local development compiler is set in config.mk:
 
-    CC = ack
+    CC = gcc
+
+ACK is the canonical compiler, but the linux386 ACK profile is currently
+explicit opt-in:
+
+    sh toolchain/downloadtoolchain.sh
+    make CONFIG=config.ack-linux386.mk
+
+The toolchain bootstrap builds upstream ACK for the linux386 target into
+toolchain/ack.  It requires the host tools needed by ACK itself, including a
+host C compiler, flex, yacc, Lua with lua-posix, Python 3, git, and GNU make.
+Those tools are bootstrap requirements only.  The ACK linux386 profile uses
+target-specific compatibility headers under include/compat/ack-linux386.
 
 Test:
 
@@ -45,7 +56,7 @@ and practical stdout write failures.
 
 Compatibility limits:
 
-    ACK is the canonical compiler
+    ACK is the canonical compiler, with linux386 support currently opt-in
     long options are not supported
     text processing is byte-oriented
     locale-aware word parsing is not implemented
