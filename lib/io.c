@@ -41,3 +41,61 @@ unsigned n;
 	}
 	return 0;
 }
+
+/*
+ * Single read(2) with EINTR retry only.  Short reads are returned to
+ * the caller as-is; this is the right primitive for byte pumps where
+ * the caller drives the loop and wants to react to each chunk.
+ *
+ * Returns the number of bytes read (which may be less than n, including
+ * 0 for end of file), or -1 on a genuine error with errno preserved.
+ */
+int
+pish_read_retry(fd, buf, n)
+int fd;
+char *buf;
+unsigned n;
+{
+	int r;
+
+	for (;;) {
+		r = read(fd, buf, n);
+		if (r >= 0)
+			return r;
+		if (errno != EINTR)
+			return -1;
+	}
+}
+
+/*
+ * Copy bytes from in to out until end of input.  Uses an internal
+ * 8 KiB buffer; if a caller needs different sizing it should write its
+ * own loop with pish_read_retry and pish_full_write.
+ *
+ * Return values let the caller distinguish input from output failure
+ * so diagnostics name the right file:
+ *      0  end of input reached cleanly
+ *     -1  read failed (errno preserved)
+ *     -2  write failed (errno preserved)
+ *
+ * 8 KiB is a deliberate compromise: small enough for 16-bit ACK
+ * targets, large enough that the per-call syscall overhead is amortized.
+ */
+int
+pish_copy_fd(in, out)
+int in;
+int out;
+{
+	char buf[8192];
+	int n;
+
+	for (;;) {
+		n = pish_read_retry(in, buf, sizeof(buf));
+		if (n < 0)
+			return -1;
+		if (n == 0)
+			return 0;
+		if (pish_full_write(out, buf, n) < 0)
+			return -2;
+	}
+}

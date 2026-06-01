@@ -2,7 +2,6 @@
 
 #include "pish.h"
 
-#include <errno.h>
 #include <fcntl.h>
 #include <unistd.h>
 
@@ -57,10 +56,8 @@ char **argv;
 	}
 
 	for (;;) {
-		n = read(0, buf, sizeof(buf));
+		n = pish_read_retry(0, buf, sizeof(buf));
 		if (n < 0) {
-			if (errno == EINTR)
-				continue;
 			pish_warn_errno("read");
 			status = 1;
 			break;

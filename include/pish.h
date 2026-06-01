@@ -14,6 +14,13 @@ void pish_warn1(char *s, char *a);
 void pish_warn_errno(char *s);
 void pish_warn_errno1(char *s, char *a);
 
+/*
+ * Internal: error.c calls this when a stderr write fails so that
+ * an atexit hook installed by pish_init() can override an otherwise
+ * successful exit status with 1.  Not intended for command use.
+ */
+void pish_stderr_failed(void);
+
 void pish_die(char *s);
 void pish_die1(char *s, char *a);
 void pish_die_errno(char *s);
@@ -33,8 +40,55 @@ int pish_parse_long(char *s, long *out);
 int pish_parse_ulong(char *s, unsigned long *out);
 
 int pish_full_write(int fd, char *buf, unsigned n);
+int pish_read_retry(int fd, char *buf, unsigned n);
+int pish_copy_fd(int in, int out);
 
 int pish_is_dot_or_dotdot(char *s);
 int pish_parse_octal_mode(char *s, unsigned *out);
+
+/*
+ * Directory iteration.  Opaque to callers; allocated by pish_dir_open
+ * and freed by pish_dir_close.  pish_dir_next returns the next entry
+ * name (including "." and "..") or 0 at end of directory or on error.
+ * After a 0 return, pish_dir_error returns 0 for clean EOF or an errno
+ * value for a readdir failure.
+ */
+struct pish_dir;
+struct pish_dir *pish_dir_open(char *path);
+char *pish_dir_next(struct pish_dir *d);
+int pish_dir_error(struct pish_dir *d);
+int pish_dir_close(struct pish_dir *d);
+
+/*
+ * Format a file mode as the conventional 10-char ls -l string into
+ * out, e.g. "-rwxr-xr-x".  out must point to at least 11 bytes; the
+ * function writes a trailing NUL.  Handles setuid/setgid/sticky.
+ */
+void pish_fmt_mode(unsigned mode, char *out);
+
+/*
+ * Return the single-letter type code for ls -l's first column:
+ * '-' regular, 'd' dir, 'l' symlink, 'c' chrdev, 'b' blkdev,
+ * 'p' fifo, 's' socket, '?' unknown.
+ */
+int pish_type_letter(unsigned mode);
+
+/*
+ * Format mtime as a 12-character ls -l time field into out.  out must
+ * point to at least 13 bytes; the function writes a trailing NUL.
+ * If mtime is within ~6 months of now (past or future), the form is
+ * "Mmm dd HH:MM"; otherwise "Mmm dd  YYYY".  Uses localtime; tests
+ * must pin TZ if they assert exact output.
+ */
+void pish_fmt_ls_time(long mtime, long now, char *out);
+
+/*
+ * uid/gid to name with internal cache (true LRU, negative caching).
+ * Returned pointer is valid until the next call to the same family
+ * of functions.  On lookup miss the cache stores and returns the
+ * decimal string form of the id.
+ */
+char *pish_uid_name(unsigned uid);
+char *pish_gid_name(unsigned gid);
 
 #endif

@@ -2,7 +2,6 @@
 
 #include "pish.h"
 
-#include <errno.h>
 #include <fcntl.h>
 #include <string.h>
 #include <unistd.h>
@@ -10,28 +9,10 @@
 /*
  * cat copies bytes without transformation.  Input failures are reported per
  * operand and do not prevent later operands from being processed.
+ *
+ * The byte loop lives in pish_copy_fd(); see lib/io.c for return code
+ * semantics (0 = clean EOF, -1 = read error, -2 = write error).
  */
-
-static int
-copyfd(fd)
-int fd;
-{
-	char buf[8192];
-	int n;
-
-	for (;;) {
-		n = read(fd, buf, sizeof(buf));
-		if (n < 0) {
-			if (errno == EINTR)
-				continue;
-			return -1;
-		}
-		if (n == 0)
-			return 0;
-		if (pish_full_write(1, buf, n) < 0)
-			return -2;
-	}
-}
 
 static int
 catfile(name)
@@ -42,7 +23,7 @@ char *name;
 	int status;
 
 	if (strcmp(name, "-") == 0) {
-		r = copyfd(0);
+		r = pish_copy_fd(0, 1);
 		if (r == -1) {
 			pish_warn_errno1("read", name);
 			return 1;
@@ -61,7 +42,7 @@ char *name;
 	}
 
 	status = 0;
-	r = copyfd(fd);
+	r = pish_copy_fd(fd, 1);
 	if (r == -1) {
 		pish_warn_errno1("read", name);
 		status = 1;
@@ -105,7 +86,7 @@ char **argv;
 
 	i = 1;
 	if (argc == 1 || (argc == 2 && dashdash == 1)) {
-		r = copyfd(0);
+		r = pish_copy_fd(0, 1);
 		if (r == -1) {
 			pish_warn_errno("read");
 			return 1;

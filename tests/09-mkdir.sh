@@ -11,6 +11,20 @@ if test "$got" -eq 0 && test -d "$tmp/a" && test -d "$tmp/b"; then ok "mkdir cre
 got=$?
 if test "$got" -eq 0 && test -d "$tmp/mode"; then ok "mkdir accepts octal mode"; else not_ok "mkdir accepts octal mode"; fi
 
+"$PISH_ROOT/bin/mkdir" -m 0755 "$tmp/lead0" >"$tmp/out" 2>"$tmp/err"
+got=$?
+if test "$got" -eq 0 && test -d "$tmp/lead0"; then ok "mkdir accepts octal mode with leading zero"; else not_ok "mkdir accepts octal mode with leading zero"; fi
+
+"$PISH_ROOT/bin/mkdir" -m 00700 "$tmp/lead00" >"$tmp/out" 2>"$tmp/err"
+got=$?
+if test "$got" -eq 0 && test -d "$tmp/lead00"; then ok "mkdir accepts octal mode with multiple leading zeros"; else not_ok "mkdir accepts octal mode with multiple leading zeros"; fi
+
+"$PISH_ROOT/bin/mkdir" -m 0 "$tmp/zero" >"$tmp/out" 2>"$tmp/err"
+got=$?
+if test "$got" -eq 0 && test -d "$tmp/zero"; then ok "mkdir accepts bare zero mode"; else not_ok "mkdir accepts bare zero mode"; fi
+
+check_status_stderr "mkdir rejects oversized leading-zero mode" 2 "$PISH_ROOT/bin/mkdir" -m 077777 "$tmp/bad2"
+
 "$PISH_ROOT/bin/mkdir" -- "$tmp/-m" >"$tmp/out" 2>"$tmp/err"
 got=$?
 if test "$got" -eq 0 && test -d "$tmp/-m"; then ok "mkdir -- allows option-looking directory"; else not_ok "mkdir -- allows option-looking directory"; fi

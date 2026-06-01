@@ -12,6 +12,16 @@ unsigned *out;
 	if (s == 0 || *s == '\0')
 		return -1;
 
+	/*
+	 * Accept and skip an optional run of leading zeros.  POSIX
+	 * mkdir -m and the universal chmod idiom both spell modes as
+	 * "0755", which must parse identically to "755".  At least one
+	 * digit must remain after the skip, so a bare "0" still parses
+	 * as zero.
+	 */
+	while (*s == '0' && s[1] != '\0')
+		s++;
+
 	v = 0;
 	while (*s != '\0') {
 		if (*s < '0' || *s > '7')

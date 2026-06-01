@@ -244,6 +244,25 @@ Version 0.0.1 assumes basic Unix system calls or libc wrappers exist:
     errno
     strerror
 
+Version 0.0.2 adds, for directory-aware utilities:
+
+    opendir
+    readdir
+    closedir
+    lstat
+
+Only the d_name member of struct dirent is assumed.  d_type, d_ino,
+d_reclen, and d_off are non-portable extensions and must not be used.
+
+Version 0.0.2 also adds, for ls -l and related commands:
+
+    localtime
+    getpwuid
+    getgrgid
+
+A target without getpwuid or getgrgid still produces a valid ls -l by
+substituting the numeric id rendered as decimal text.
+
 If an ACK target lacks one of these interfaces, the project must decide
 whether to:
 
@@ -610,6 +629,16 @@ The first internal API should be small:
 Do not add helpers because they might be useful someday.
 
 Add helpers when duplicated command code becomes worse than the helper.
+
+Visibility rule:
+
+    Commands must only call functions declared in include/pish.h.
+    Lib internals (file-scope statics, helpers not in pish.h) are
+    private to their compilation unit.  Do not reach into another lib
+    file's internals from src/.
+
+    A lib file may use another lib file's public interface, but
+    circular dependencies between lib files are not allowed.
 
 
 14. Internal API contracts
@@ -2014,6 +2043,17 @@ Stage 3 tests:
     -- handling
     partial failures
     write failure where practical
+
+Library unit tests (added for 0.0.2):
+
+    Pure lib functions (parsers, formatters, caches) may be tested
+    through small helper binaries built under tests/bin/ from sources
+    under tests/src/.  These binaries are built by "make test", are
+    never installed, and are not part of the user-facing command set.
+    Each helper is a thin CLI wrapper that prints a deterministic
+    result for given input so a POSIX-sh test script can diff it.
+
+    Helper binaries follow the naming convention t_<subject>.
 
 Tests do not replace the specification.
 
