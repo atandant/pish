@@ -25,6 +25,7 @@ Version 0.0.1 is not complete yet.  The current implementation includes:
     rmdir
     touch
     rm
+    ls
 
 Build:
 
@@ -69,6 +70,7 @@ Compatibility limits:
     text processing is byte-oriented
     locale-aware word parsing is not implemented
     rm is non-recursive
+    ls prints one entry per line and supports only -a
     mkdir -m accepts octal modes only
     touch does not support custom timestamp options
 

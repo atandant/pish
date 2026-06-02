@@ -1,0 +1,9 @@
+
+========================
+    issue with ack
+========================
+
+    So, ack compatibility is currently postponed. 
+    yeah, pish'es original compiler was ack but currently
+    postponed, compat for ack-linux386 is largely untested.
+    so, we'll test it sometime.

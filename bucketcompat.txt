@@ -151,7 +151,7 @@ ACK linux386 follow-up
     current runtime limitations.
 
 
-Old compiler audit
+Old compiler audit (postponed)
 ------------------
 
 [ ] Audit source for assumptions about int width.

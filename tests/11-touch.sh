@@ -12,6 +12,11 @@ printf "keep\n" >"$tmp/a"
 printf "keep\n" >"$tmp/want"
 if cmp -s "$tmp/a" "$tmp/want"; then ok "touch preserves existing file contents"; else not_ok "touch preserves existing file contents"; fi
 
+mkdir "$tmp/dir"
+"$PISH_ROOT/bin/touch" "$tmp/dir" >"$tmp/out" 2>"$tmp/err"
+got=$?
+if test "$got" -eq 0 && test -d "$tmp/dir" && test ! -s "$tmp/err"; then ok "touch updates directory operand"; else not_ok "touch updates directory operand"; fi
+
 "$PISH_ROOT/bin/touch" -- "$tmp/-a" >"$tmp/out" 2>"$tmp/err"
 got=$?
 if test "$got" -eq 0 && test -f "$tmp/-a"; then ok "touch -- allows option-looking file"; else not_ok "touch -- allows option-looking file"; fi

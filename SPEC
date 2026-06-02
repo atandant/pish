@@ -1043,10 +1043,10 @@ Version 0.0.1 includes:
     rmdir
     touch
     rm
+    ls
 
 Version 0.0.1 does not include:
 
-    ls
     cp
     mv
     sort
@@ -2050,7 +2050,99 @@ Implementation notes:
     Do not add recursive behavior casually.
 
 
-41. Testing policy
+41. ls
+------
+
+Purpose:
+
+    List directory contents and file operands.
+
+Status:
+
+    Stage 2 command added as a small v0.0.1 baseline.
+
+Supported forms:
+
+    ls
+    ls -a
+    ls path...
+    ls -a path...
+    ls -- path...
+
+Options:
+
+    -a include dot entries
+
+Operands:
+
+    file and directory paths
+
+Behavior:
+
+    with no operands, behave as if the single operand is "."
+    directory operands list the entries inside that directory
+    non-directory operands print the operand name itself
+    missing or unreadable operands produce diagnostics and set final
+        status 1, but later operands are still processed
+    without -a, skip entries whose names begin with '.'
+    with -a, include '.', '..', and dot-prefixed entries
+    sort file operands and directory entries bytewise with strcmp
+    sort directory operands bytewise with strcmp before listing them
+    print one entry per line
+    for one directory operand, do not print a directory header
+    for multiple operands where at least one directory is listed, print
+        a header before each directory listing in the form "path:"
+    print a blank line between separated output groups when directory
+        headers are printed
+    file operands are printed before directory contents in multi-operand
+        invocations
+    symlinks followed by stat are classified by their targets, so a
+        symlink to a directory is listed as a directory in this baseline
+
+Exit status:
+
+    0 if all requested operands were listed successfully
+    1 on runtime failure
+    2 on usage error
+
+Runtime errors:
+
+    missing operand path
+    stat failure
+    directory open failure
+    directory read failure
+    directory close failure
+    stdout write failure
+
+Usage errors:
+
+    unknown option
+
+Unsupported:
+
+    -l
+    -R
+    -d
+    -1
+    -A
+    -F
+    -h
+    color
+    columns
+    locale collation
+    symlink target display
+
+Implementation notes:
+
+    Use pish_getopt.
+    Use stat to classify operands.
+    Use pish_dir_open, pish_dir_next, pish_dir_error, and pish_dir_close.
+    Do not use scandir, alphasort, dirent.d_type, dirent.d_ino,
+    dirent.d_reclen, or dirent.d_off.
+    Use pish_full_write for output.
+
+
+42. Testing policy
 ------------------
 
 Tests are simple and shallow in version 0.0.1, but they must verify the

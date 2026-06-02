@@ -5,13 +5,13 @@ CONFIG ?= config.mk
 endif
 include $(CONFIG)
 
-COMMANDS = true false echo cat pwd basename dirname yes wc head tee mkdir rmdir touch rm
+COMMANDS = true false echo cat pwd basename dirname yes wc head tee mkdir rmdir touch rm ls
 LIB_OBJS = obj/prog.o obj/error.o obj/getopt.o obj/io.o obj/xalloc.o obj/xstrtol.o obj/path.o obj/mode.o obj/dir.o obj/stat.o obj/time.o obj/idname.o $(COMPAT_OBJS)
-BINS = bin/true bin/false bin/echo bin/cat bin/pwd bin/basename bin/dirname bin/yes bin/wc bin/head bin/tee bin/mkdir bin/rmdir bin/touch bin/rm
+BINS = bin/true bin/false bin/echo bin/cat bin/pwd bin/basename bin/dirname bin/yes bin/wc bin/head bin/tee bin/mkdir bin/rmdir bin/touch bin/rm bin/ls
 LINK_SRCS =
 
 # Library test helpers built only for `make test`; never installed.
-# See SPEC §41 (library unit tests).
+# See SPEC §42 (library unit tests).
 TEST_SRCS = tests/src/t_parse_mode.c tests/src/t_fmt_mode.c tests/src/t_fmt_time.c tests/src/t_dir.c tests/src/t_idname.c tests/src/t_compat.c
 TEST_BINS = $(TEST_SRCS:tests/src/%.c=tests/bin/%)
 

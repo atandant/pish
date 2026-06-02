@@ -2,18 +2,53 @@
 
 #include "pish.h"
 
+#include <errno.h>
 #include <fcntl.h>
 #include <unistd.h>
 #include <utime.h>
 
 /*
- * O_NONBLOCK is requested when opening so that touching an existing FIFO
- * (or any open-blocking device) returns ENXIO or proceeds immediately
- * instead of hanging the utility.  Without it an unprivileged user can
- * plant a FIFO at a predictable touch target and stall a service.  The
- * flag is irrelevant for the regular-file case and is not used for
- * writing, only for the create-or-open step before utime(2).
+ * Existing operands are timestamped with utime(2) directly.  That lets the
+ * kernel apply the correct effective-uid/root/write-permission rules and
+ * also works for directories and other non-regular files.  Only ENOENT
+ * falls through to create the file.
+ *
+ * O_NONBLOCK is requested during the create path so that a race against a
+ * FIFO (or any open-blocking device) returns ENXIO or proceeds immediately
+ * instead of hanging the utility.
  */
+
+static int
+touch_one(name)
+char *name;
+{
+	int fd;
+	int e;
+
+	if (utime(name, 0) == 0)
+		return 0;
+	e = errno;
+	if (e != ENOENT) {
+		errno = e;
+		pish_warn_errno1("utime", name);
+		return 1;
+	}
+
+	fd = open(name, O_WRONLY | O_CREAT | O_NONBLOCK, 0666);
+	if (fd < 0) {
+		pish_warn_errno1("open", name);
+		return 1;
+	}
+	if (close(fd) < 0) {
+		pish_warn_errno1("close", name);
+		return 1;
+	}
+	if (utime(name, 0) < 0) {
+		pish_warn_errno1("utime", name);
+		return 1;
+	}
+	return 0;
+}
 
 int
 main(argc, argv)
@@ -21,7 +56,6 @@ int argc;
 char **argv;
 {
 	int c;
-	int fd;
 	int status;
 
 	pish_init(argv[0]);
@@ -36,24 +70,8 @@ char **argv;
 
 	status = 0;
 	while (pish_optind < argc) {
-		fd = open(argv[pish_optind],
-		    O_WRONLY | O_CREAT | O_NONBLOCK, 0666);
-		if (fd < 0) {
-			pish_warn_errno1("open", argv[pish_optind]);
+		if (touch_one(argv[pish_optind]) != 0)
 			status = 1;
-			pish_optind++;
-			continue;
-		}
-		if (close(fd) < 0) {
-			pish_warn_errno1("close", argv[pish_optind]);
-			status = 1;
-			pish_optind++;
-			continue;
-		}
-		if (utime(argv[pish_optind], 0) < 0) {
-			pish_warn_errno1("utime", argv[pish_optind]);
-			status = 1;
-		}
 		pish_optind++;
 	}
 	return status;
