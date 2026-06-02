@@ -5,7 +5,6 @@
 #include <errno.h>
 #include <fcntl.h>
 #include <stdlib.h>
-#include <string.h>
 #include <unistd.h>
 
 #define PISH_NR_GETDENTS 141
@@ -76,7 +75,7 @@ const char *path;
 	int n;
 	int e;
 
-	fd = open(path, O_RDONLY);
+	fd = open(path, O_RDONLY | O_NONBLOCK);
 	if (fd < 0)
 		return 0;
 
@@ -111,6 +110,8 @@ DIR *d;
 {
 	struct pish_linux_dirent *le;
 	unsigned reclen;
+	unsigned nameoff;
+	unsigned namelen;
 	unsigned i;
 
 	if (d == 0) {
@@ -130,13 +131,28 @@ DIR *d;
 			errno = EIO;
 			return 0;
 		}
+		nameoff = (unsigned)((char *)le->d_name - (char *)le);
+		if (nameoff >= reclen) {
+			errno = EIO;
+			return 0;
+		}
+		namelen = reclen - nameoff;
 		d->pos += reclen;
 
 		if (le->d_ino == 0)
 			continue;
 
-		for (i = 0; i < PISH_NAME_MAX && le->d_name[i] != '\0'; i++)
+		for (i = 0; i < PISH_NAME_MAX && i < namelen &&
+		    le->d_name[i] != '\0'; i++)
 			d->ent.d_name[i] = le->d_name[i];
+		if (i == namelen) {
+			errno = EIO;
+			return 0;
+		}
+		if (i == PISH_NAME_MAX && le->d_name[i] != '\0') {
+			errno = EIO;
+			return 0;
+		}
 		d->ent.d_name[i] = '\0';
 		return &d->ent;
 	}

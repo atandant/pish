@@ -2,7 +2,7 @@ pish
 ====
 
 pish is a small collection of Unix command-line utilities written in
-ACK-compatible C.
+ACK-compatible C. (note this is like procastinating, its NOT compatible yet.)
 
 Project identity:
 

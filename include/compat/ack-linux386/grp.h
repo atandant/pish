@@ -3,7 +3,7 @@
 #ifndef PISH_GRP_H
 #define PISH_GRP_H
 
-typedef unsigned gid_t;
+#include <sys/types.h>
 
 struct group {
 	char *gr_name;

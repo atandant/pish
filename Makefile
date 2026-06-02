@@ -12,7 +12,7 @@ LINK_SRCS =
 
 # Library test helpers built only for `make test`; never installed.
 # See SPEC §41 (library unit tests).
-TEST_SRCS = tests/src/t_parse_mode.c tests/src/t_fmt_mode.c tests/src/t_fmt_time.c tests/src/t_dir.c tests/src/t_idname.c
+TEST_SRCS = tests/src/t_parse_mode.c tests/src/t_fmt_mode.c tests/src/t_fmt_time.c tests/src/t_dir.c tests/src/t_idname.c tests/src/t_compat.c
 TEST_BINS = $(TEST_SRCS:tests/src/%.c=tests/bin/%)
 
 all: $(BINS)

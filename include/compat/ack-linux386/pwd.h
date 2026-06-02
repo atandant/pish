@@ -3,7 +3,7 @@
 #ifndef PISH_PWD_H
 #define PISH_PWD_H
 
-typedef unsigned uid_t;
+#include <sys/types.h>
 
 struct passwd {
 	char *pw_name;
