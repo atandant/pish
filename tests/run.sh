@@ -7,7 +7,7 @@ root=${PISH_ROOT-`pwd`}
 
 for t in "$root"/tests/*.sh; do
 	case "$t" in
-	*/run.sh|*/lib.sh)
+	*/run.sh|*/lib.sh|*/bwrap-test.sh)
 		continue
 		;;
 	esac

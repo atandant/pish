@@ -4,9 +4,11 @@
 
 #include <errno.h>
 #include <stddef.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <sys/stat.h>
+#include <time.h>
 
 #ifndef S_ISDIR
 #define S_ISDIR(m) (((m) & S_IFMT) == S_IFDIR)
@@ -20,6 +22,11 @@ struct namev {
 	char **v;
 	size_t n;
 	size_t cap;
+};
+
+struct ls_opts {
+	int all;
+	int longfmt;
 };
 
 static void
@@ -97,22 +104,120 @@ char *s;
 }
 
 static int
-print_names(a)
-struct namev *a;
+write_field(s)
+char *s;
 {
-	size_t i;
+	if (write_str(s) < 0)
+		return -1;
+	if (pish_full_write(1, " ", 1) < 0)
+		return -1;
+	return 0;
+}
 
-	for (i = 0; i < a->n; i++) {
-		if (write_line(a->v[i]) < 0)
-			return LS_WRITE;
+static int
+print_long(path, display)
+char *path;
+char *display;
+{
+	struct stat st;
+	char mode[11];
+	char nlink[32];
+	char size[32];
+	char tbuf[13];
+	time_t now;
+
+	if (stat(path, &st) < 0) {
+		pish_warn_errno1("stat", path);
+		return LS_FAIL;
 	}
+	pish_fmt_mode((unsigned)st.st_mode, mode);
+	sprintf(nlink, "%lu", (unsigned long)st.st_nlink);
+	sprintf(size, "%ld", (long)st.st_size);
+	now = time(0);
+	pish_fmt_ls_time((long)st.st_mtime, (long)now, tbuf);
+
+	if (write_field(mode) < 0)
+		return LS_WRITE;
+	if (write_field(nlink) < 0)
+		return LS_WRITE;
+	if (write_field(pish_uid_name((unsigned)st.st_uid)) < 0)
+		return LS_WRITE;
+	if (write_field(pish_gid_name((unsigned)st.st_gid)) < 0)
+		return LS_WRITE;
+	if (write_field(size) < 0)
+		return LS_WRITE;
+	if (write_field(tbuf) < 0)
+		return LS_WRITE;
+	if (write_line(display) < 0)
+		return LS_WRITE;
+	return LS_OK;
+}
+
+static char *
+join_path(dir, name)
+char *dir;
+char *name;
+{
+	char *p;
+	size_t dlen;
+	size_t nlen;
+	int slash;
+
+	dlen = strlen(dir);
+	nlen = strlen(name);
+	slash = dlen > 0 && dir[dlen - 1] != '/';
+	p = pish_xmalloc(dlen + (size_t)slash + nlen + 1);
+	memcpy(p, dir, dlen);
+	if (slash)
+		p[dlen++] = '/';
+	memcpy(p + dlen, name, nlen + 1);
+	return p;
+}
+
+static int
+print_name(path, display, longfmt)
+char *path;
+char *display;
+int longfmt;
+{
+	if (longfmt)
+		return print_long(path, display);
+	if (write_line(display) < 0)
+		return LS_WRITE;
 	return LS_OK;
 }
 
 static int
-list_dir(path, all)
+print_names(a, opts, dirpath)
+struct namev *a;
+struct ls_opts *opts;
+char *dirpath;
+{
+	size_t i;
+	char *path;
+	int r;
+	int status;
+
+	status = LS_OK;
+	for (i = 0; i < a->n; i++) {
+		path = a->v[i];
+		if (dirpath != 0 && opts->longfmt)
+			path = join_path(dirpath, a->v[i]);
+		r = print_name(path, a->v[i], opts->longfmt);
+		if (dirpath != 0 && opts->longfmt)
+			free(path);
+		if (r == LS_WRITE)
+			return LS_WRITE;
+		if (r != LS_OK)
+			status = LS_FAIL;
+	}
+	return status;
+}
+
+static int
+list_dir(path, opts)
 char *path;
-int all;
+struct ls_opts *opts;
 {
 	struct pish_dir *d;
 	struct namev names;
@@ -130,13 +235,13 @@ int all;
 	}
 
 	while ((name = pish_dir_next(d)) != 0) {
-		if (!all && name[0] == '.')
+		if (!opts->all && name[0] == '.')
 			continue;
 		namev_add(&names, name, 1);
 	}
 	err = pish_dir_error(d);
 	namev_sort(&names);
-	status = print_names(&names);
+	status = print_names(&names, opts, path);
 	namev_free(&names, 1);
 
 	if (pish_dir_close(d) < 0 && status != LS_WRITE) {
@@ -186,7 +291,7 @@ char **argv;
 {
 	struct namev files;
 	struct namev dirs;
-	int all;
+	struct ls_opts opts;
 	int c;
 	int dir;
 	int headers;
@@ -197,10 +302,13 @@ char **argv;
 	size_t operands;
 
 	pish_init(argv[0]);
-	all = 0;
-	while ((c = pish_getopt(argc, argv, "a")) != -1) {
+	opts.all = 0;
+	opts.longfmt = 0;
+	while ((c = pish_getopt(argc, argv, "al")) != -1) {
 		if (c == 'a')
-			all = 1;
+			opts.all = 1;
+		else if (c == 'l')
+			opts.longfmt = 1;
 		else {
 			pish_warn("unknown option");
 			return 2;
@@ -208,7 +316,7 @@ char **argv;
 	}
 
 	if (pish_optind == argc) {
-		r = list_dir(".", all);
+		r = list_dir(".", &opts);
 		if (r == LS_OK)
 			return 0;
 		return 1;
@@ -240,13 +348,15 @@ char **argv;
 	headers = operands > 1 && dirs.n > 0;
 	printed = 0;
 
-	r = print_names(&files);
+	r = print_names(&files, &opts, 0);
 	if (r == LS_WRITE) {
 		pish_warn_errno("write");
 		namev_free(&files, 0);
 		namev_free(&dirs, 0);
 		return 1;
 	}
+	if (r != LS_OK)
+		status = 1;
 	if (files.n > 0)
 		printed = 1;
 
@@ -265,7 +375,7 @@ char **argv;
 				return 1;
 			}
 		}
-		r = list_dir(dirs.v[i], all);
+		r = list_dir(dirs.v[i], &opts);
 		if (r == LS_WRITE) {
 			namev_free(&files, 0);
 			namev_free(&dirs, 0);

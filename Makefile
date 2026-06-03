@@ -9,6 +9,7 @@ COMMANDS = true false echo cat pwd basename dirname yes wc head tee mkdir rmdir 
 LIB_OBJS = obj/prog.o obj/error.o obj/getopt.o obj/io.o obj/xalloc.o obj/xstrtol.o obj/path.o obj/mode.o obj/dir.o obj/stat.o obj/time.o obj/idname.o $(COMPAT_OBJS)
 BINS = bin/true bin/false bin/echo bin/cat bin/pwd bin/basename bin/dirname bin/yes bin/wc bin/head bin/tee bin/mkdir bin/rmdir bin/touch bin/rm bin/ls
 LINK_SRCS =
+BWRAP_TEST ?= true
 
 # Library test helpers built only for `make test`; never installed.
 # See SPEC §42 (library unit tests).
@@ -42,7 +43,11 @@ tests/obj/%.o: tests/src/%.c include/pish.h
 	$(CC) $(CFLAGS) -c -o $@ tests/src/$*.c
 
 test: all $(TEST_BINS)
-	sh tests/run.sh
+	@case "$(BWRAP_TEST)" in \
+		true) sh tests/bwrap-test.sh ;; \
+		false) sh tests/run.sh ;; \
+		*) echo "BWRAP_TEST must be true or false" >&2; exit 2 ;; \
+	esac
 
 install: all
 	mkdir -p $(DESTDIR)$(PREFIX)/bin

@@ -59,6 +59,12 @@ Test:
 
     make test
 
+`make test` runs the suite inside bubblewrap by default, with the repository
+mounted read-only and test writes confined to the sandbox's `/tmp`.  Install
+`bwrap`/`bubblewrap` first, or opt out explicitly for local debugging:
+
+    make test BWRAP_TEST=false
+
 The test suite is POSIX sh based and is split by command under tests/.
 It covers normal behavior, usage errors, partial failures, -- handling,
 and practical stdout write failures.
@@ -70,7 +76,7 @@ Compatibility limits:
     text processing is byte-oriented
     locale-aware word parsing is not implemented
     rm is non-recursive
-    ls prints one entry per line and supports only -a
+    ls prints one entry per line and supports only -a and -l
     mkdir -m accepts octal modes only
     touch does not support custom timestamp options
 

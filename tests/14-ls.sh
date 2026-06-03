@@ -25,10 +25,30 @@ got=$?
 printf "%s\n" "$tmp/base/zeta" >"$tmp/want"
 if test "$got" -eq 0 && cmp -s "$tmp/out" "$tmp/want" && test ! -s "$tmp/err"; then ok "ls file prints operand"; else not_ok "ls file prints operand"; fi
 
+printf "xy" >"$tmp/longfile"
+"$PISH_ROOT/bin/ls" -l "$tmp/longfile" >"$tmp/out" 2>"$tmp/err"
+got=$?
+set -- `cat "$tmp/out"`
+case ${1-} in -?????????) long_mode_ok=1 ;; *) long_mode_ok=0 ;; esac
+if test "$got" -eq 0 && test "$#" -eq 9 && test "$long_mode_ok" -eq 1 && test "${2-}" = 1 && test "${5-}" = 2 && test "${9-}" = "$tmp/longfile" && test ! -s "$tmp/err"; then ok "ls -l file prints long metadata"; else not_ok "ls -l file prints long metadata"; fi
+
+mkdir "$tmp/longdir"
+printf "xyz" >"$tmp/longdir/item"
+"$PISH_ROOT/bin/ls" -l "$tmp/longdir" >"$tmp/out" 2>"$tmp/err"
+got=$?
+set -- `cat "$tmp/out"`
+case ${1-} in -?????????) long_mode_ok=1 ;; *) long_mode_ok=0 ;; esac
+if test "$got" -eq 0 && test "$#" -eq 9 && test "$long_mode_ok" -eq 1 && test "${2-}" = 1 && test "${5-}" = 3 && test "${9-}" = item && test ! -s "$tmp/err"; then ok "ls -l directory prints entry names"; else not_ok "ls -l directory prints entry names"; fi
+
 "$PISH_ROOT/bin/ls" -a "$tmp/base" >"$tmp/out" 2>"$tmp/err"
 got=$?
 printf ".\n..\n.hidden\nalpha\nzeta\n" >"$tmp/want"
 if test "$got" -eq 0 && cmp -s "$tmp/out" "$tmp/want" && test ! -s "$tmp/err"; then ok "ls -a includes dot entries sorted"; else not_ok "ls -a includes dot entries sorted"; fi
+
+"$PISH_ROOT/bin/ls" -la "$tmp/base" >"$tmp/out" 2>"$tmp/err"
+got=$?
+set -- `cat "$tmp/out"`
+if test "$got" -eq 0 && test "$#" -eq 45 && test "${9-}" = . && test "${18-}" = .. && test "${27-}" = .hidden && test "${36-}" = alpha && test "${45-}" = zeta && test ! -s "$tmp/err"; then ok "ls -la includes dot entries in long output"; else not_ok "ls -la includes dot entries in long output"; fi
 
 mkdir "$tmp/-dashdir"
 printf "x\n" >"$tmp/-dashdir/x"
@@ -37,7 +57,7 @@ got=$?
 printf "x\n" >"$tmp/want"
 if test "$got" -eq 0 && cmp -s "$tmp/out" "$tmp/want" && test ! -s "$tmp/err"; then ok "ls -- allows option-looking directory"; else not_ok "ls -- allows option-looking directory"; fi
 
-check_status_stderr "ls rejects unknown option" 2 "$PISH_ROOT/bin/ls" -l
+check_status_stderr "ls rejects unknown option" 2 "$PISH_ROOT/bin/ls" -R
 
 printf "ok\n" >"$tmp/good"
 "$PISH_ROOT/bin/ls" "$tmp/missing" "$tmp/good" >"$tmp/out" 2>"$tmp/err"

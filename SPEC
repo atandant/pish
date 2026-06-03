@@ -2065,13 +2065,19 @@ Supported forms:
 
     ls
     ls -a
+    ls -l
+    ls -la
     ls path...
     ls -a path...
+    ls -l path...
+    ls -la path...
     ls -- path...
 
 Options:
 
     -a include dot entries
+    -l print a long listing: mode, link count, owner, group, size,
+        modification time, and name
 
 Operands:
 
@@ -2088,7 +2094,14 @@ Behavior:
     with -a, include '.', '..', and dot-prefixed entries
     sort file operands and directory entries bytewise with strcmp
     sort directory operands bytewise with strcmp before listing them
-    print one entry per line
+    without -l, print one entry per line
+    with -l, print one entry per line in this form, with one space
+        between fields and no directory block total:
+
+        mode nlink owner group size mtime name
+
+    with -l, directory entry names are printed without the directory
+        prefix, while file operands are printed as supplied
     for one directory operand, do not print a directory header
     for multiple operands where at least one directory is listed, print
         a header before each directory listing in the form "path:"
@@ -2120,7 +2133,6 @@ Usage errors:
 
 Unsupported:
 
-    -l
     -R
     -d
     -1
@@ -2136,6 +2148,8 @@ Implementation notes:
 
     Use pish_getopt.
     Use stat to classify operands.
+    Use stat for -l metadata; symlinks are followed and no symlink
+        target display is printed in this baseline.
     Use pish_dir_open, pish_dir_next, pish_dir_error, and pish_dir_close.
     Do not use scandir, alphasort, dirent.d_type, dirent.d_ino,
     dirent.d_reclen, or dirent.d_off.
@@ -2151,6 +2165,7 @@ specified contracts.
 Use:
 
     POSIX sh
+    bwrap for the default sandboxed make test runner
     diff
     cmp
     printf
@@ -2164,6 +2179,16 @@ Do not require:
     pytest
     TAP framework
     bats
+
+Default test execution:
+
+    make test builds pish and runs tests through tests/bwrap-test.sh
+    make test BWRAP_TEST=false runs tests/run.sh directly without a sandbox
+    tests/bwrap-test.sh mounts the repository read-only at /src
+    tests/bwrap-test.sh uses a private /tmp for test writes
+    tests/bwrap-test.sh must not be weakened silently; if a test needs more
+        host access, document the reason here and keep the no-sandbox opt-out
+        explicit
 
 Tests should check:
 

@@ -15,22 +15,22 @@ ACK-compatible.
 Initial scope
 -------------
 
-[ ] Add a separate command source file:
+[x] Add a separate command source file:
 
         src/ls.c
 
-[ ] Add ls to the build lists in Makefile:
+[x] Add ls to the build lists in Makefile:
 
         COMMANDS
         BINS
 
-[ ] Add ls to README command lists if README is already tracking supported
+[x] Add ls to README command lists if README is already tracking supported
     commands.
 
-[ ] Add or update SPEC deliberately for the first ls behavior before treating
+[x] Add or update SPEC deliberately for the first ls behavior before treating
     tests as binding.
 
-[ ] Supported forms for the first version:
+[x] Supported forms for the first version:
 
         ls
         ls -a
@@ -38,7 +38,7 @@ Initial scope
         ls -a path...
         ls -- path...
 
-[ ] Unsupported in the first version:
+[x] Unsupported in the first version:
 
         -l
         -R
@@ -56,35 +56,35 @@ Initial scope
 Behavior decisions
 ------------------
 
-[ ] With no operands, behave as if the single operand is ".".
+[x] With no operands, behave as if the single operand is ".".
 
-[ ] Directory operands list the entries inside that directory; users must not
+[x] Directory operands list the entries inside that directory; users must not
     need to cd into the directory first.
 
-[ ] Non-directory operands print the operand name itself.
+[x] Non-directory operands print the operand name itself.
 
-[ ] Missing or unreadable operands produce diagnostics and set final status 1,
+[x] Missing or unreadable operands produce diagnostics and set final status 1,
     but later operands are still processed.
 
-[ ] Without -a, skip entries whose names begin with '.'.
+[x] Without -a, skip entries whose names begin with '.'.
 
-[ ] With -a, include '.', '..', and dot-prefixed entries.
+[x] With -a, include '.', '..', and dot-prefixed entries.
 
-[ ] Sort output bytewise with strcmp, not locale collation.
+[x] Sort output bytewise with strcmp, not locale collation.
 
-[ ] Print one entry per line.  Do not implement columns in the first version.
+[x] Print one entry per line.  Do not implement columns in the first version.
 
-[ ] For one directory operand, do not print a directory header.
+[x] For one directory operand, do not print a directory header.
 
-[ ] For multiple operands where at least one directory is listed, print a
+[x] For multiple operands where at least one directory is listed, print a
     header before each directory listing:
 
         path:
 
-[ ] Print a blank line between multiple directory listings, matching normal ls
+[x] Print a blank line between multiple directory listings, matching normal ls
     readability without implementing full GNU formatting.
 
-[ ] File operands in a multi-operand invocation are printed before directory
+[x] File operands in a multi-operand invocation are printed before directory
     contents if that keeps the implementation simple and predictable; record
     the chosen order in SPEC and tests.
 
@@ -92,88 +92,89 @@ Behavior decisions
 Implementation plan
 -------------------
 
-[ ] Parse options with pish_getopt and the option string "a".
+[x] Parse options with pish_getopt.  The baseline used option string "a";
+    the current -l phase uses "al".
 
-[ ] Treat unknown options as usage errors with exit status 2.
+[x] Treat unknown options as usage errors with exit status 2.
 
-[ ] Use stat or lstat deliberately to classify operands.  Decide and document
+[x] Use stat or lstat deliberately to classify operands.  Decide and document
     whether a symlink to a directory is listed as a directory in this baseline.
 
-[ ] Use pish_dir_open, pish_dir_next, pish_dir_error, and pish_dir_close for
+[x] Use pish_dir_open, pish_dir_next, pish_dir_error, and pish_dir_close for
     directory iteration.
 
-[ ] Store directory entry names in a dynamically grown char ** vector.
+[x] Store directory entry names in a dynamically grown char ** vector.
 
-[ ] Use pish_xstrdup for each stored name.
+[x] Use pish_xstrdup for each stored name.
 
-[ ] Use pish_xrealloc to grow the vector; start with a small capacity and
+[x] Use pish_xrealloc to grow the vector; start with a small capacity and
     double it.
 
-[ ] Sort the vector with a tiny local insertion sort or selection sort.  Avoid
+[x] Sort the vector with a tiny local insertion sort or selection sort.  Avoid
     qsort unless ACK compatibility is confirmed and the comparison callback
     noise is worth it.
 
-[ ] Free stored names and the vector after printing each directory.
+[x] Free stored names and the vector after printing each directory.
 
-[ ] Report readdir errors after printing any entries collected so far.
+[x] Report readdir errors after printing any entries collected so far.
 
-[ ] Check write failures and return status 1 if stdout fails.
+[x] Check write failures and return status 1 if stdout fails.
 
-[ ] Keep helpers file-local in src/ls.c unless a helper clearly belongs in
+[x] Keep helpers file-local in src/ls.c unless a helper clearly belongs in
     lib/ and has another caller.
 
 
 Tests
 -----
 
-[ ] Add POSIX sh tests in:
+[x] Add POSIX sh tests in:
 
         tests/14-ls.sh
 
-[ ] Test no-operand ls lists visible current-directory entries.
+[x] Test no-operand ls lists visible current-directory entries.
 
-[ ] Test ls directory lists that directory without cd.
+[x] Test ls directory lists that directory without cd.
 
-[ ] Test ls file prints the file operand.
+[x] Test ls file prints the file operand.
 
-[ ] Test sorted output using deliberately unsorted creation order.
+[x] Test sorted output using deliberately unsorted creation order.
 
-[ ] Test default output hides dotfiles.
+[x] Test default output hides dotfiles.
 
-[ ] Test -a includes dotfiles and dot entries.
+[x] Test -a includes dotfiles and dot entries.
 
-[ ] Test -- allows option-looking filenames or directories.
+[x] Test -- allows option-looking filenames or directories.
 
-[ ] Test unknown option returns status 2 and writes a diagnostic.
+[x] Test unknown option returns status 2 and writes a diagnostic.
 
-[ ] Test missing operand returns status 1, writes a diagnostic, and continues
+[x] Test missing operand returns status 1, writes a diagnostic, and continues
     to process later valid operands.
 
-[ ] Test multiple directories use headers and blank-line separation.
+[x] Test multiple directories use headers and blank-line separation.
 
-[ ] Test stdout failure through the existing /dev/full helper.
+[x] Test stdout failure through the existing /dev/full helper.
 
-[ ] Keep tests deterministic without depending on host /bin/ls output.
+[x] Keep tests deterministic without depending on host /bin/ls output.
 
 
 Compatibility and security notes
 --------------------------------
 
-[ ] Do not use scandir, alphasort, dirent.d_type, dirent.d_ino, dirent.d_reclen,
+[x] Do not use scandir, alphasort, dirent.d_type, dirent.d_ino, dirent.d_reclen,
     or dirent.d_off.
 
-[ ] Do not use locale-sensitive sorting for v0.0.1.
+[x] Do not use locale-sensitive sorting for v0.0.1.
 
-[ ] Do not precheck permissions with access(2); let opendir/stat/write syscalls
+[x] Do not precheck permissions with access(2); let opendir/stat/write syscalls
     decide under the current effective uid/gid, including sudo/root cases.
 
-[ ] Avoid fixed maximum directory entry counts.  Allocation failure should go
+[x] Avoid fixed maximum directory entry counts.  Allocation failure should go
     through pish_xmalloc/pish_xrealloc behavior.
 
-[ ] Treat names as byte strings.  Do not validate UTF-8 or quote control
+[x] Treat names as byte strings.  Do not validate UTF-8 or quote control
     characters in the first version.
 
-[ ] Run the new ls tests under the default build:
+[x] Run the new ls tests under the default build:
 
         make test
 
@@ -186,10 +187,19 @@ Compatibility and security notes
 Future ls bucket
 ----------------
 
-[ ] Add -l only after the baseline is stable.
+[x] Add -l only after the baseline is stable.
 
-[ ] Before -l, settle whether compat should keep old stat/getdents or move to
+    Completed scope: ls -l, ls -la, ls -l path..., and ls -la path... print
+    mode, link count, owner, group, size, modification time, and name without
+    directory block totals or symlink target display.  Tests cover file
+    operands, directory entries, and -la dot-entry inclusion.
+
+[x] Before -l, settle whether compat should keep old stat/getdents or move to
     stat64/getdents64 for modern Linux filesystems.
+
+    Decision for this phase: keep the existing stat/getdents compatibility
+    layer and document/use stat for the small -l baseline.  stat64/getdents64
+    remains future compatibility hardening, not part of this phase.
 
 [ ] Add -A if users want dotfiles without '.' and '..'.
 
