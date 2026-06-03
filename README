@@ -76,7 +76,7 @@ Compatibility limits:
     text processing is byte-oriented
     locale-aware word parsing is not implemented
     rm is non-recursive
-    ls prints one entry per line and supports only -A, -a, and -l
+    ls prints one entry per line and supports only -A, -a, -d, and -l
     mkdir -m accepts octal modes only
     touch does not support custom timestamp options
 

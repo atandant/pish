@@ -2069,14 +2069,18 @@ Supported forms:
     ls
     ls -A
     ls -a
+    ls -d
     ls -l
     ls -Al
+    ls -dl
     ls -la
     ls path...
     ls -A path...
     ls -a path...
+    ls -d path...
     ls -l path...
     ls -Al path...
+    ls -dl path...
     ls -la path...
     ls -- path...
 
@@ -2084,6 +2088,8 @@ Options:
 
     -A include dot-prefixed entries except "." and ".."
     -a include dot entries
+    -d print directory operands themselves instead of listing their
+        contents
     -l print a long listing: mode, link count, owner, group, size,
         modification time, and name
 
@@ -2095,6 +2101,8 @@ Behavior:
 
     with no operands, behave as if the single operand is "."
     directory operands list the entries inside that directory
+    with -d, directory operands are printed as operands instead of listing
+        the entries inside them
     non-directory operands print the operand name itself
     missing or unreadable operands produce diagnostics and set final
         status 1, but later operands are still processed
@@ -2103,6 +2111,8 @@ Behavior:
     with -a, include '.', '..', and dot-prefixed entries
     sort file operands and directory entries bytewise with strcmp
     sort directory operands bytewise with strcmp before listing them
+    with -d, sort directory operands with non-directory operands bytewise
+        with strcmp
     without -l, print one entry per line
     with -l, print one entry per line in this form, with one space
         between fields and no directory block total:
@@ -2114,6 +2124,8 @@ Behavior:
     for one directory operand, do not print a directory header
     for multiple operands where at least one directory is listed, print
         a header before each directory listing in the form "path:"
+    with -d, do not print directory headers because no directory contents
+        are listed
     print a blank line between separated output groups when directory
         headers are printed
     file operands are printed before directory contents in multi-operand
@@ -2143,7 +2155,6 @@ Usage errors:
 Unsupported:
 
     -R
-    -d
     -1
     -F
     -h

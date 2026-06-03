@@ -203,7 +203,7 @@ Future ls bucket
 
 [x] Add -A if users want dotfiles without '.' and '..'.
 
-[ ] Add -d if scripts need listing the directory operand itself.
+[x] Add -d if scripts need listing the directory operand itself.
 
 [ ] Add symlink display behavior deliberately with tests.
 

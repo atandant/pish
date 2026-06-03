@@ -27,6 +27,7 @@ struct namev {
 struct ls_opts {
 	int all;
 	int almost_all;
+	int directory;
 	int longfmt;
 };
 
@@ -309,12 +310,15 @@ char **argv;
 	pish_init(argv[0]);
 	opts.all = 0;
 	opts.almost_all = 0;
+	opts.directory = 0;
 	opts.longfmt = 0;
-	while ((c = pish_getopt(argc, argv, "Aal")) != -1) {
+	while ((c = pish_getopt(argc, argv, "Aadl")) != -1) {
 		if (c == 'a')
 			opts.all = 1;
 		else if (c == 'A')
 			opts.almost_all = 1;
+		else if (c == 'd')
+			opts.directory = 1;
 		else if (c == 'l')
 			opts.longfmt = 1;
 		else {
@@ -324,7 +328,14 @@ char **argv;
 	}
 
 	if (pish_optind == argc) {
-		r = list_dir(".", &opts);
+		if (opts.directory)
+			r = print_name(".", ".", opts.longfmt);
+		else
+			r = list_dir(".", &opts);
+		if (r == LS_WRITE) {
+			pish_warn_errno("write");
+			return 1;
+		}
 		if (r == LS_OK)
 			return 0;
 		return 1;
@@ -343,7 +354,7 @@ char **argv;
 		if (is_dir(argv[pish_optind], &dir) < 0) {
 			pish_warn_errno1("stat", argv[pish_optind]);
 			status = 1;
-		} else if (dir) {
+		} else if (dir && !opts.directory) {
 			namev_add(&dirs, argv[pish_optind], 0);
 		} else {
 			namev_add(&files, argv[pish_optind], 0);
