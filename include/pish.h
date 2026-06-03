@@ -4,6 +4,7 @@
 #define PISH_H
 
 #include <stddef.h>
+#include <sys/types.h>		/* size_t, off_t, time_t, nlink_t */
 
 extern char *pish_progname;
 

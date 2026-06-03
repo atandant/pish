@@ -1,4 +1,4 @@
-#!/bin/sh
+#!/bin/bash
 
 PISH_TEST_NAME=cat
 . "$PISH_TEST_LIB"

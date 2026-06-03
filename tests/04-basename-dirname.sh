@@ -1,4 +1,4 @@
-#!/bin/sh
+#!/bin/bash
 
 PISH_TEST_NAME=basename-dirname
 . "$PISH_TEST_LIB"

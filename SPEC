@@ -4,6 +4,9 @@ pish specification
 Version: 0.0.1-planning
 Project version target: 0.0.1
 Status: binding project specification for initial implementation
+this is going to be deprecated, all rules and laws apply here, but any features that are outdated
+will probably never be updated, in favor of cleaner handiling of the codebase, since SPEC is getting
+out of hand in its size.
 
 
 0. Purpose of this document

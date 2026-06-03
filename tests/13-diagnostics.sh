@@ -1,4 +1,4 @@
-#!/bin/sh
+#!/bin/bash
 
 PISH_TEST_NAME=diagnostics
 . "$PISH_TEST_LIB"
