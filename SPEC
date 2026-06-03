@@ -2,7 +2,7 @@ pish specification
 ==================
 
 Version: 0.0.1-planning
-Project version target: 0.0.1
+Project version target: 0.0.1 (heavily outdated)
 Status: binding project specification for initial implementation
 this is going to be deprecated, all rules and laws apply here, but any features that are outdated
 will probably never be updated, in favor of cleaner handiling of the codebase, since SPEC is getting
@@ -2067,17 +2067,22 @@ Status:
 Supported forms:
 
     ls
+    ls -A
     ls -a
     ls -l
+    ls -Al
     ls -la
     ls path...
+    ls -A path...
     ls -a path...
     ls -l path...
+    ls -Al path...
     ls -la path...
     ls -- path...
 
 Options:
 
+    -A include dot-prefixed entries except "." and ".."
     -a include dot entries
     -l print a long listing: mode, link count, owner, group, size,
         modification time, and name
@@ -2094,6 +2099,7 @@ Behavior:
     missing or unreadable operands produce diagnostics and set final
         status 1, but later operands are still processed
     without -a, skip entries whose names begin with '.'
+    with -A, include dot-prefixed entries but still skip "." and ".."
     with -a, include '.', '..', and dot-prefixed entries
     sort file operands and directory entries bytewise with strcmp
     sort directory operands bytewise with strcmp before listing them
@@ -2139,7 +2145,6 @@ Unsupported:
     -R
     -d
     -1
-    -A
     -F
     -h
     color

@@ -26,6 +26,7 @@ struct namev {
 
 struct ls_opts {
 	int all;
+	int almost_all;
 	int longfmt;
 };
 
@@ -235,8 +236,12 @@ struct ls_opts *opts;
 	}
 
 	while ((name = pish_dir_next(d)) != 0) {
-		if (!opts->all && name[0] == '.')
-			continue;
+		if (!opts->all && name[0] == '.') {
+			if (!opts->almost_all)
+				continue;
+			if (pish_is_dot_or_dotdot(name))
+				continue;
+		}
 		namev_add(&names, name, 1);
 	}
 	err = pish_dir_error(d);
@@ -303,10 +308,13 @@ char **argv;
 
 	pish_init(argv[0]);
 	opts.all = 0;
+	opts.almost_all = 0;
 	opts.longfmt = 0;
-	while ((c = pish_getopt(argc, argv, "al")) != -1) {
+	while ((c = pish_getopt(argc, argv, "Aal")) != -1) {
 		if (c == 'a')
 			opts.all = 1;
+		else if (c == 'A')
+			opts.almost_all = 1;
 		else if (c == 'l')
 			opts.longfmt = 1;
 		else {

@@ -201,7 +201,7 @@ Future ls bucket
     layer and document/use stat for the small -l baseline.  stat64/getdents64
     remains future compatibility hardening, not part of this phase.
 
-[ ] Add -A if users want dotfiles without '.' and '..'.
+[x] Add -A if users want dotfiles without '.' and '..'.
 
 [ ] Add -d if scripts need listing the directory operand itself.
 
