@@ -25,6 +25,38 @@ Use these files as the project contract:
 SPEC is binding.  If implementation behavior changes, update SPEC in the same
 logical change.  Do not let code, tests, README, and SPEC disagree.
 
+SPEC is also a compatibility archive.  Some old sections are deliberately kept
+because they contain project history, ACK assumptions, portability notes, and
+design rationale that may be risky or wrong if casually rewritten.  Do not
+clean up, modernize, or normalize the whole SPEC while making command changes.
+
+Freeze these SPEC areas unless the task is specifically to audit or replace
+that policy:
+
+    version numbers, release targets, and historical stage names
+    broad project identity and non-goal prose
+    old toolchain/bootstrap notes
+    repository layout history
+    implementation phase planning
+    compatibility commentary whose current correctness is uncertain
+    large wording cleanups not needed for the behavior being changed
+
+Still update or create SPEC entries when behavior changes:
+
+    supported command forms and options
+    operand semantics
+    stdout and stderr behavior
+    exit statuses
+    runtime and usage errors
+    intentionally unsupported behavior
+    command-specific implementation constraints
+    test policy when the required coverage changes
+
+When a frozen area conflicts with the current implementation during unrelated
+work, note the mismatch in the final response or a bucket file instead of
+rewriting it opportunistically.  Update frozen SPEC text only in a deliberate,
+reviewable policy patch.
+
 README must match the actual supported command set.  If a command is added to
 the build, update README if it lists supported commands.
 
