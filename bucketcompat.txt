@@ -87,6 +87,9 @@ Probe script
         getpwuid
         getgrgid
 
+[ ] Probe link support for readlink before treating ls symlink target display
+    as ACK-verified.
+
 [x] Probe header availability for:
 
         dirent.h
@@ -149,6 +152,12 @@ ACK linux386 follow-up
 
 [ ] If ACK linux386 remains supported, add a short document explaining its
     current runtime limitations.
+
+[ ] Add or verify ACK linux386 readlink support for ls long symlink target
+    display.  If implemented locally, keep it in the explicit ACK compat
+    profile, likely beside the other Unix syscall wrappers in
+    lib/compat/ack-linux386/sysunix.c, and add any needed declaration under
+    include/compat/ack-linux386/.
 
 
 Old compiler audit (postponed)

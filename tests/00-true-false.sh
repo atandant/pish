@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/bin/sh
 
 PISH_TEST_NAME=true-false
 . "$PISH_TEST_LIB"

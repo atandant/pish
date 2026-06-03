@@ -2130,8 +2130,14 @@ Behavior:
         headers are printed
     file operands are printed before directory contents in multi-operand
         invocations
-    symlinks followed by stat are classified by their targets, so a
-        symlink to a directory is listed as a directory in this baseline
+    without -l or -d, a symlink to a directory is classified by its target
+        and listed as a directory
+    with -l, symlink operands are printed as operands with symlink metadata
+        instead of listing target directory contents
+    with -l, symlink names are printed as "name -> target"
+    with -d, symlink operands are printed as operands
+    broken symlinks are printed as operands when lstat can inspect the
+        symlink itself
 
 Exit status:
 
@@ -2143,6 +2149,8 @@ Runtime errors:
 
     missing operand path
     stat failure
+    lstat failure
+    readlink failure for symlink target display
     directory open failure
     directory read failure
     directory close failure
@@ -2161,14 +2169,14 @@ Unsupported:
     color
     columns
     locale collation
-    symlink target display
 
 Implementation notes:
 
     Use pish_getopt.
-    Use stat to classify operands.
-    Use stat for -l metadata; symlinks are followed and no symlink
-        target display is printed in this baseline.
+    Use stat to identify directory targets for non-long, non--d operands.
+    Use lstat to identify symlink operands and for -l metadata.
+    Use readlink for symlink target display.  Do not rely on PATH_MAX;
+        grow the readlink buffer dynamically.
     Use pish_dir_open, pish_dir_next, pish_dir_error, and pish_dir_close.
     Do not use scandir, alphasort, dirent.d_type, dirent.d_ino,
     dirent.d_reclen, or dirent.d_off.

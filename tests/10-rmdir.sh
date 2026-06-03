@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/bin/sh
 
 PISH_TEST_NAME=rmdir
 . "$PISH_TEST_LIB"

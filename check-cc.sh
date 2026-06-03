@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/bin/sh
 # check-cc.sh: Probe compiler capabilities, headers, and libc symbols.
 # This script prints Makefile-compatible variable assignments to stdout.
 

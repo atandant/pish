@@ -9,9 +9,13 @@
 #include <string.h>
 #include <sys/stat.h>
 #include <time.h>
+#include <unistd.h>
 
 #ifndef S_ISDIR
 #define S_ISDIR(m) (((m) & S_IFMT) == S_IFDIR)
+#endif
+#ifndef S_ISLNK
+#define S_ISLNK(m) (((m) & S_IFMT) == S_IFLNK)
 #endif
 
 #define LS_OK 0
@@ -29,6 +33,11 @@ struct ls_opts {
 	int almost_all;
 	int directory;
 	int longfmt;
+};
+
+struct file_kind {
+	int dir;
+	int link;
 };
 
 static void
@@ -116,21 +125,82 @@ char *s;
 	return 0;
 }
 
+static char *
+readlink_target(path)
+char *path;
+{
+	char *buf;
+	char *nbuf;
+	size_t cap;
+	ssize_t n;
+	int err;
+
+	cap = 128;
+	buf = pish_xmalloc(cap + 1);
+	for (;;) {
+		n = readlink(path, buf, cap);
+		if (n < 0) {
+			err = errno;
+			free(buf);
+			errno = err;
+			return 0;
+		}
+		if ((size_t)n < cap) {
+			buf[n] = '\0';
+			return buf;
+		}
+		if (cap > (size_t)-1 / 2 - 1) {
+			free(buf);
+			pish_die("out of memory");
+		}
+		cap *= 2;
+		nbuf = pish_xrealloc(buf, cap + 1);
+		buf = nbuf;
+	}
+}
+
+static int
+write_long_name(display, target)
+char *display;
+char *target;
+{
+	if (write_str(display) < 0)
+		return -1;
+	if (target != 0) {
+		if (write_str(" -> ") < 0)
+			return -1;
+		if (write_str(target) < 0)
+			return -1;
+	}
+	if (pish_full_write(1, "\n", 1) < 0)
+		return -1;
+	return 0;
+}
+
 static int
 print_long(path, display)
 char *path;
 char *display;
 {
 	struct stat st;
+	char *target;
 	char mode[11];
 	char nlink[32];
 	char size[32];
 	char tbuf[13];
 	time_t now;
 
-	if (stat(path, &st) < 0) {
-		pish_warn_errno1("stat", path);
+	if (lstat(path, &st) < 0) {
+		pish_warn_errno1("lstat", path);
 		return LS_FAIL;
+	}
+	target = 0;
+	if (S_ISLNK(st.st_mode)) {
+		target = readlink_target(path);
+		if (target == 0) {
+			pish_warn_errno1("readlink", path);
+			return LS_FAIL;
+		}
 	}
 	pish_fmt_mode((unsigned)st.st_mode, mode);
 	sprintf(nlink, "%lu", (unsigned long)st.st_nlink);
@@ -138,20 +208,35 @@ char *display;
 	now = time(0);
 	pish_fmt_ls_time((long)st.st_mtime, (long)now, tbuf);
 
-	if (write_field(mode) < 0)
+	if (write_field(mode) < 0) {
+		free(target);
 		return LS_WRITE;
-	if (write_field(nlink) < 0)
+	}
+	if (write_field(nlink) < 0) {
+		free(target);
 		return LS_WRITE;
-	if (write_field(pish_uid_name((unsigned)st.st_uid)) < 0)
+	}
+	if (write_field(pish_uid_name((unsigned)st.st_uid)) < 0) {
+		free(target);
 		return LS_WRITE;
-	if (write_field(pish_gid_name((unsigned)st.st_gid)) < 0)
+	}
+	if (write_field(pish_gid_name((unsigned)st.st_gid)) < 0) {
+		free(target);
 		return LS_WRITE;
-	if (write_field(size) < 0)
+	}
+	if (write_field(size) < 0) {
+		free(target);
 		return LS_WRITE;
-	if (write_field(tbuf) < 0)
+	}
+	if (write_field(tbuf) < 0) {
+		free(target);
 		return LS_WRITE;
-	if (write_line(display) < 0)
+	}
+	if (write_long_name(display, target) < 0) {
+		free(target);
 		return LS_WRITE;
+	}
+	free(target);
 	return LS_OK;
 }
 
@@ -278,15 +363,27 @@ char *path;
 }
 
 static int
-is_dir(path, isdir)
+file_kind(path, kind)
 char *path;
-int *isdir;
+struct file_kind *kind;
 {
 	struct stat st;
 
-	if (stat(path, &st) < 0)
-		return -1;
-	*isdir = S_ISDIR(st.st_mode);
+	kind->dir = 0;
+	kind->link = 0;
+
+	if (stat(path, &st) < 0) {
+		if (lstat(path, &st) < 0) {
+			return -1;
+		} else {
+			kind->link = S_ISLNK(st.st_mode);
+		}
+	} else {
+		kind->dir = S_ISDIR(st.st_mode);
+	}
+
+	if (!kind->link && lstat(path, &st) == 0)
+		kind->link = S_ISLNK(st.st_mode);
 	return 0;
 }
 
@@ -297,9 +394,9 @@ char **argv;
 {
 	struct namev files;
 	struct namev dirs;
+	struct file_kind kind;
 	struct ls_opts opts;
 	int c;
-	int dir;
 	int headers;
 	int printed;
 	int r;
@@ -351,10 +448,11 @@ char **argv;
 	operands = (size_t)(argc - pish_optind);
 
 	while (pish_optind < argc) {
-		if (is_dir(argv[pish_optind], &dir) < 0) {
+		if (file_kind(argv[pish_optind], &kind) < 0) {
 			pish_warn_errno1("stat", argv[pish_optind]);
 			status = 1;
-		} else if (dir && !opts.directory) {
+		} else if (kind.dir &&
+		    !(kind.link && opts.longfmt) && !opts.directory) {
 			namev_add(&dirs, argv[pish_optind], 0);
 		} else {
 			namev_add(&files, argv[pish_optind], 0);

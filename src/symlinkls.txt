@@ -1,0 +1,102 @@
+pish ls symlink limitations
+===========================
+
+Purpose
+-------
+
+This file tracks symlink behavior for src/ls.c.  Symlink handling is easy to
+get subtly wrong because operand classification, long metadata, directory
+traversal, trailing slash behavior, and "name -> target" display are related
+but not identical decisions.
+
+The goal is GNU-shaped behavior where users notice it, without adding a broad
+filesystem abstraction or unsupported ACK assumptions.
+
+
+Original behavior before phase 1
+--------------------------------
+
+Before phase 1, ls followed symlinks with stat for both operand classification
+and -l metadata.
+
+Consequences:
+
+    ls link-to-file prints the link operand name
+    ls link-to-dir lists the target directory contents
+    ls -d link-to-dir prints the link operand name
+    ls -l link-to-file shows target metadata, not symlink metadata
+    ls -ld link-to-dir shows target directory metadata, not symlink metadata
+    no long listing prints "name -> target"
+
+The directory traversal behavior is useful.  The -l metadata behavior is
+misleading for real users.
+
+
+Chosen policy
+-------------
+
+Use Policy B:
+
+    ls link-to-dir lists the target directory contents
+    ls -l link-to-dir prints the symlink itself
+    ls -d link-to-dir prints the symlink operand name
+    ls -ld link-to-dir prints the symlink itself
+    long output for a printed symlink uses lstat metadata
+    long output for a printed symlink displays "name -> target"
+
+Rationale:
+
+    non-long ls remains convenient for directory symlinks
+    -l is the user's request to inspect the path entry
+    -d suppresses directory traversal and therefore also inspects the operand
+    this matches GNU-shaped user expectations better than always following
+        symlinks under -l
+
+
+Phase 1: metadata and classification
+------------------------------------
+
+Implemented scope:
+
+    use lstat for -l metadata of printed operands and directory entries
+    classify symlink-to-directory operands as directories for plain ls
+    classify symlink operands as printable operands when -l is set
+    keep -d as printable-operand behavior
+    add tests for symlink-to-file and symlink-to-directory behavior
+
+Do not implement in phase 1:
+
+    "name -> target" display
+    trailing slash special cases beyond what stat/lstat naturally do
+    options such as -H, -L, or -P
+    recursive symlink behavior
+
+
+Phase 2: target display
+-----------------------
+
+Implemented scope:
+
+    print "name -> target" for symlinks in long output
+    handle readlink buffer sizing without PATH_MAX assumptions
+
+ACK compatibility follow-up:
+
+    add or declare readlink in the ACK compatibility layer if needed
+    test readlink failure behavior if practical
+
+Do not claim ACK verification for symlink target display until readlink is
+probed or provided by the ACK profile.  The ACK follow-up is tracked in
+bucketcompat.txt.
+
+
+Open limitations
+----------------
+
+Trailing slash behavior is not specified yet.  For now, let stat and lstat
+decide naturally rather than adding string-level slash rules in ls.
+
+Broken symlinks are printable operands in phase 1 when lstat can inspect the
+symlink itself.  In long output, readlink can still display their stored target.
+
+No attempt is made to support -H, -L, -P, -R, or recursive traversal.
