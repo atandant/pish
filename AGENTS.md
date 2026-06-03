@@ -211,7 +211,16 @@ other framework dependencies for the core test suite.
 
 Use targeted checks while iterating, but run the appropriate broader check
 before declaring work complete.  For command behavior changes, add or update
-the command's tests under tests/<number>-<command>.sh.
+the command's tests.  Small command suites may stay in flat
+tests/<number>-<command>.sh files during the migration.  Large or growing
+command suites should live under tests/cmd/<command>/ as POSIX sh files split
+by behavior cluster, for example tests/cmd/ls/001-basic.sh.
+
+Do not keep growing giant command test files.  Split a command's tests when
+the file is roughly 150 to 200 lines, when setup for one behavior pollutes
+unrelated cases, or when a reviewer cannot summarize the file in one phrase.
+Use numeric prefixes in nested command test filenames only for readable stable
+execution order.
 
 Tests should be deterministic:
 

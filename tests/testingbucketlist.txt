@@ -1,0 +1,671 @@
+pish testing bucket list
+========================
+
+Status: planning note, not binding SPEC.
+
+This file tracks the proposed test-suite hardening project.  It should be
+kept detailed enough that work can pause for days and resume without losing
+the engineering intent.
+
+
+0. Goals
+--------
+
+[ ] Make command tests readable enough to scale past the current command set.
+[ ] Keep the core suite POSIX sh based.
+[ ] Keep C tests ACK-compatible and conservative.
+[ ] Test documented pish behavior, not accidental host or GNU behavior.
+[ ] Make failures explain what changed: status, stdout, stderr, and effects.
+[ ] Avoid a large framework that obscures simple command behavior.
+[ ] Keep generated test outputs out of git.
+[ ] Keep SPEC, README, Makefile, and tests in agreement when policy changes.
+
+
+1. Current problems to fix
+--------------------------
+
+[x] Replace misleading #!/bin/bash shebangs in tests/*.sh with #!/bin/sh.
+[x] Audit all shell tests for actual bashisms before claiming POSIX sh purity.
+[x] Make tests/run.sh recurse into the future test tree layout.
+[x] Stop growing single giant command files such as tests/14-ls.sh.
+[ ] Stop hand-rolling stdout/stderr/status checks in each command test.
+[ ] Make failure output useful enough to debug without adding ad hoc printf.
+[ ] Give C unit tests a shared tiny assertion library.
+[ ] Make command tests and C unit tests follow one naming policy.
+[ ] Update SPEC section 42 only after the new policy is settled.
+
+
+2. Proposed directory layout
+----------------------------
+
+Target shape:
+
+    tests/
+        run.sh
+        lib.sh
+        bwrap-test.sh
+        testingbucketlist.txt
+
+        cmd/
+            true/
+            false/
+            echo/
+            cat/
+            pwd/
+            basename/
+            dirname/
+            yes/
+            wc/
+            head/
+            tee/
+            mkdir/
+            rmdir/
+            touch/
+            rm/
+            ls/
+
+        include/
+            ptest.h
+
+        libsrc/
+            ptest.c
+
+        csrc/
+            getopt/
+            io/
+            xstrtol/
+            path/
+            mode/
+            dir/
+            stat/
+            time/
+            idname/
+            compat/
+
+        helpers/
+            optional helper programs or scripts used by command tests
+
+        fixtures/
+            optional static fixture data, only when inline setup is worse
+
+        bin/
+            generated C test binaries
+
+        obj/
+            generated C test objects
+
+Migration notes:
+
+[ ] Do not use tests/coreutils as the main name.  pish is not a GNU clone.
+[ ] Prefer tests/cmd/<command>/ for user-visible command behavior.
+[ ] Prefer tests/csrc/<subject>/ for C tests of internal pish library code.
+[ ] Keep tests/bin and tests/obj generated and uncommitted.
+[ ] Decide whether old flat tests/[0-9]-*.sh stay temporarily during migration.
+[ ] If mixed old/new layout is used, make tests/run.sh run both.
+
+
+3. File granularity policy
+--------------------------
+
+[ ] Use one file per behavior cluster, not one giant file per command.
+[ ] Do not use one file per assertion by default.
+[ ] Keep tiny commands in one small file when that is clearer.
+[ ] Split a file when it grows beyond roughly 150 to 200 lines.
+[ ] Split a file when setup for one behavior pollutes unrelated tests.
+[ ] Split a file when a reviewer cannot summarize it in one phrase.
+[ ] Keep related assertions together when they naturally share fixtures.
+[ ] Use numeric prefixes only for readable execution order.
+
+Example command layout:
+
+    tests/cmd/ls/001-basic.sh
+    tests/cmd/ls/002-hidden.sh
+    tests/cmd/ls/003-operands.sh
+    tests/cmd/ls/004-long.sh
+    tests/cmd/ls/005-symlinks.sh
+    tests/cmd/ls/006-errors.sh
+    tests/cmd/ls/007-write-errors.sh
+
+Example C layout:
+
+    tests/csrc/io/001-full-write.c
+    tests/csrc/io/002-copy-fd.c
+    tests/csrc/mode/001-parse-octal.c
+    tests/csrc/mode/002-format-mode.c
+
+
+4. Shell test style
+-------------------
+
+[ ] POSIX sh only.
+[ ] No bash arrays.
+[ ] No [[ ... ]].
+[ ] No function keyword.
+[ ] No process substitution.
+[ ] No pipefail.
+[ ] No local unless SPEC deliberately permits non-POSIX shell extensions.
+[ ] No reliance on command substitution for output whose trailing newlines matter.
+[ ] No comparison against host /bin/ls or other host command behavior.
+[ ] No locale-dependent sort or collation expectations.
+[ ] No filesystem creation-order expectations.
+[ ] Set TZ through the runner when exact time formatting is asserted.
+[ ] Use one temp root per test file through tests/lib.sh.
+[ ] Never write outside $tmp except generated build outputs made by make.
+[ ] Put setup first, assertions second.
+[ ] Keep test files mostly declarative.
+[ ] Move repeated mechanics into tests/lib.sh.
+[ ] Put unavoidable custom shell logic in named helper functions.
+[ ] Use exact output files for multiline expected output.
+[ ] Use precise assertion descriptions.
+[ ] Make assertion descriptions describe behavior, not implementation.
+
+Preferred command test shape:
+
+    #!/bin/sh
+
+    PISH_TEST_NAME=ls-basic
+    . "$PISH_TEST_LIB"
+
+    make_file "$tmp/base/zeta" "z\n"
+    make_file "$tmp/base/alpha" "a\n"
+    want_text "$tmp/want" "alpha\nzeta\n"
+
+    check_stdout_file "ls lists visible entries sorted" 0 "$tmp/want" \
+            "$PISH_ROOT/bin/ls" "$tmp/base"
+
+    finish
+
+
+5. Shell harness work
+---------------------
+
+[ ] Preserve existing ok/not ok output style unless a SPEC update changes it.
+[ ] Add status/stdout/stderr capture helper used by all assertions.
+[ ] Print expected and actual exit status on failure.
+[ ] Print stdout and stderr paths on failure.
+[ ] Print stdout and stderr content on failure when reasonably small.
+[ ] Print a readable command line on failure.
+[ ] Keep helper output deterministic.
+[ ] Avoid hiding command stderr unless the assertion checks it.
+[ ] Keep check_dev_full skip behavior for systems without /dev/full.
+[ ] Add helpers for filesystem effects.
+[ ] Add helpers for stdin-fed commands without unsafe pipelines.
+[ ] Add helpers for creating fixture files and expected-output files.
+[ ] Add helpers for empty stdout/stderr checks.
+[ ] Add helpers for non-empty stderr checks.
+[ ] Add helpers for exact stderr checks when text is stable.
+[ ] Add helpers for partial failure checks.
+[ ] Add a clear skip helper for tests that require unavailable host features.
+
+Candidate tests/lib.sh helpers:
+
+    ok DESC
+    not_ok DESC
+    skip DESC REASON
+    finish
+
+    run_capture CMD...
+    check_status DESC WANT_STATUS CMD...
+    check_status_stderr DESC WANT_STATUS CMD...
+    check_empty_output DESC WANT_STATUS CMD...
+    check_stdout_text DESC WANT_STATUS TEXT CMD...
+    check_stdout_file DESC WANT_STATUS WANT_FILE CMD...
+    check_stderr_text DESC WANT_STATUS TEXT CMD...
+    check_outputs DESC WANT_STATUS WANT_OUT WANT_ERR CMD...
+    check_dev_full DESC WANT_STATUS CMD...
+
+    make_file PATH TEXT
+    want_text PATH TEXT
+    assert_exists DESC PATH
+    assert_missing DESC PATH
+    assert_file DESC PATH
+    assert_dir DESC PATH
+    assert_not_empty DESC PATH
+    assert_cmp DESC GOT WANT
+
+
+6. C test library direction
+---------------------------
+
+[ ] Add tests/include/ptest.h.
+[ ] Add tests/libsrc/ptest.c.
+[ ] Keep ptest ACK-compatible.
+[ ] Use old-style function definitions where project C style requires it.
+[ ] Avoid C99 features.
+[ ] Avoid variadic macros.
+[ ] Avoid compiler-specific tricks.
+[ ] Avoid dynamic test registration at first.
+[ ] Keep each C test binary simple: call assertions, return non-zero on failure.
+[ ] Make each C test executable usable directly for debugging.
+[ ] Keep ptest independent of command implementation details.
+[ ] Do not turn ptest into a general xUnit clone.
+
+Candidate ptest API:
+
+    void pt_begin(char *name);
+    int pt_failures(void);
+    int pt_finish(void);
+
+    void pt_ok(int cond, char *desc);
+    void pt_inteq(long got, long want, char *desc);
+    void pt_uleq(unsigned long got, unsigned long want, char *desc);
+    void pt_streq(char *got, char *want, char *desc);
+    void pt_memeq(char *got, unsigned gotn, char *want, unsigned wantn,
+        char *desc);
+
+Possible later ptest helpers:
+
+    char *pt_tmpdir(void);
+    int pt_make_file(char *path, char *buf, unsigned n);
+    int pt_slurp_file(char *path, char **out, unsigned *outn);
+
+
+7. Makefile and runner work
+---------------------------
+
+[ ] Teach Makefile to build nested C test sources.
+[ ] Link C tests with tests/libsrc/ptest.c.
+[ ] Keep command binaries and C test binaries separate.
+[ ] Keep tests/bin and tests/obj cleanup complete.
+[ ] Make tests/run.sh run old flat shell tests during migration.
+[ ] Make tests/run.sh run tests/cmd/*/*.sh in stable order.
+[ ] Make tests/run.sh run every executable generated C test binary.
+[ ] Make tests/run.sh report aggregate failure.
+[ ] Keep bwrap-test.sh as the default test runner.
+[ ] Keep BWRAP_TEST=false as the explicit local debugging opt-out.
+[ ] Do not weaken bwrap mounts silently.
+
+
+8. Required coverage pattern for each command
+---------------------------------------------
+
+For each supported command, decide which of these apply:
+
+[ ] Basic success behavior.
+[ ] Empty input behavior.
+[ ] No-operand behavior.
+[ ] Missing operand usage error.
+[ ] Too many operands usage error.
+[ ] Unknown option usage error.
+[ ] Option clustering where supported.
+[ ] -- handling where supported.
+[ ] Option-looking operand handling.
+[ ] Multiple operand behavior.
+[ ] Partial failure behavior.
+[ ] Runtime failure exit status.
+[ ] Usage error exit status.
+[ ] Exact stdout where stable.
+[ ] Exact stderr where stable.
+[ ] Non-empty stderr where host strerror may vary.
+[ ] No stdout on errors where required.
+[ ] No stderr on success.
+[ ] File creation effects.
+[ ] File removal effects.
+[ ] Directory effects.
+[ ] Permission or syscall-driven failure where practical.
+[ ] Symlink behavior where relevant.
+[ ] FIFO or special-file behavior where relevant.
+[ ] stdin behavior where relevant.
+[ ] stdout write failure where practical.
+[ ] stderr write failure where practical or covered by diagnostics tests.
+
+
+9. Command coverage buckets
+---------------------------
+
+true / false:
+
+[ ] Fixed exit status with no operands.
+[ ] Ignore ordinary operands.
+[ ] Ignore option-looking operands.
+[ ] Ignore --help and unknown-looking options.
+[ ] No stdout.
+[ ] No stderr.
+
+echo:
+
+[ ] Empty invocation writes newline.
+[ ] Multiple operands separated by one space.
+[ ] Exact first -n suppresses newline.
+[ ] Bare -n writes nothing.
+[ ] Second -n is literal.
+[ ] -nn is literal.
+[ ] -- is literal.
+[ ] -e and -E are literal unless SPEC changes.
+[ ] Backslash sequences are literal unless SPEC changes.
+[ ] Empty string operands preserve separator behavior.
+[ ] stdout write failure exits 1.
+[ ] No stderr on success.
+
+cat:
+
+[ ] Copies one file exactly.
+[ ] Copies multiple files in order.
+[ ] Copies stdin with no operands.
+[ ] Handles - stdin operand in order.
+[ ] Handles repeated - stdin operands according to SPEC.
+[ ] -- allows option-looking filename.
+[ ] Unknown option exits 2.
+[ ] Missing input reports stderr and continues.
+[ ] Multiple missing inputs preserve exit 1.
+[ ] Directory operand reports runtime failure.
+[ ] stdout write failure exits 1.
+[ ] Read failure fixture if practical.
+
+pwd:
+
+[ ] Prints absolute physical path.
+[ ] No operands success.
+[ ] Rejects operands if SPEC requires.
+[ ] Rejects unknown options if supported by parser.
+[ ] -- behavior if supported.
+[ ] stdout write failure exits 1.
+[ ] Behavior when current directory is removed if practical and specified.
+
+basename:
+
+[ ] One operand basic basename.
+[ ] Strips trailing slashes according to SPEC.
+[ ] Root path behavior.
+[ ] Empty string behavior.
+[ ] Optional suffix removal if supported.
+[ ] Missing operand exits 2.
+[ ] Too many operands exits 2.
+[ ] -- allows option-looking operand.
+[ ] Unknown option exits 2 if applicable.
+[ ] stdout write failure exits 1.
+
+dirname:
+
+[ ] One operand basic dirname.
+[ ] No slash result.
+[ ] Root path behavior.
+[ ] Repeated slash behavior.
+[ ] Empty string behavior.
+[ ] Missing operand exits 2.
+[ ] Too many operands exits 2.
+[ ] -- allows option-looking operand.
+[ ] Unknown option exits 2 if applicable.
+[ ] stdout write failure exits 1.
+
+yes:
+
+[ ] Default output is y lines.
+[ ] Operand output joins operands with spaces.
+[ ] Empty string operand behavior.
+[ ] Option-looking operands are data if SPEC says yes ignores options.
+[ ] Stops successfully or with documented status on broken pipe.
+[ ] /dev/full stdout failure exits as documented.
+[ ] Does not buffer hidden errors indefinitely.
+
+wc:
+
+[ ] Default line word byte counts for one file.
+[ ] stdin counts with no operands.
+[ ] -l only.
+[ ] -w only.
+[ ] -c only.
+[ ] Combined options preserve output order required by SPEC.
+[ ] Attached options.
+[ ] Repeated options.
+[ ] -- allows option-looking filename.
+[ ] Unknown option exits 2.
+[ ] Missing file reports stderr and continues.
+[ ] Multiple files print total.
+[ ] Totals account only successful files if SPEC says so.
+[ ] Empty file counts.
+[ ] No-final-newline counts.
+[ ] Whitespace-only file word counts.
+[ ] Binary bytes if practical.
+[ ] stdout write failure exits 1.
+
+head:
+
+[ ] Default first 10 lines from file.
+[ ] Default first 10 lines from stdin.
+[ ] -n count.
+[ ] Attached numeric option if supported.
+[ ] Zero lines.
+[ ] Count larger than file.
+[ ] Multiple files with headers if supported.
+[ ] Missing file reports stderr and continues.
+[ ] Unknown option exits 2.
+[ ] Invalid numeric count exits 2.
+[ ] -- allows option-looking filename.
+[ ] No-final-newline behavior.
+[ ] stdout write failure exits 1.
+
+tee:
+
+[ ] Copies stdin to stdout.
+[ ] Writes one output file.
+[ ] Writes multiple output files.
+[ ] Truncates by default.
+[ ] -a appends if supported.
+[ ] -- allows option-looking output file.
+[ ] Unknown option exits 2.
+[ ] Output file open failure reports stderr and continues where safe.
+[ ] stdout write failure exits 1.
+[ ] File write failure exits 1.
+[ ] Preserves stdin byte stream.
+
+mkdir:
+
+[ ] Creates one directory.
+[ ] Creates multiple directories.
+[ ] Existing directory without -p fails if SPEC says so.
+[ ] Missing parent fails without -p.
+[ ] -p creates parents if supported.
+[ ] -p existing directory succeeds if supported.
+[ ] -m octal mode if supported.
+[ ] Invalid mode exits 2.
+[ ] Unknown option exits 2.
+[ ] -- allows option-looking directory.
+[ ] Partial failure continues where safe.
+[ ] File exists as non-directory fails.
+
+rmdir:
+
+[ ] Removes one empty directory.
+[ ] Removes multiple empty directories.
+[ ] Missing operand exits 2.
+[ ] Unknown option exits 2.
+[ ] -- allows option-looking directory.
+[ ] Non-empty directory fails.
+[ ] File operand fails.
+[ ] Missing directory fails.
+[ ] Partial failure continues where safe.
+[ ] Refuses dot if SPEC requires.
+
+touch:
+
+[ ] Creates one file.
+[ ] Creates multiple files.
+[ ] Preserves existing file contents.
+[ ] Updates existing regular file mtime.
+[ ] Updates directory operand if supported.
+[ ] Missing operand exits 2.
+[ ] Unsupported option exits 2.
+[ ] -- allows option-looking file.
+[ ] Create failure reports stderr and continues.
+[ ] Existing unwritable file behavior follows syscall result.
+[ ] Symlink behavior documented and tested.
+[ ] FIFO behavior avoids blocking if this is a known project rule.
+
+rm:
+
+[ ] Removes one file.
+[ ] Removes multiple files.
+[ ] Missing operand exits 2.
+[ ] Unknown option exits 2.
+[ ] -f ignores missing file.
+[ ] -f with no operands succeeds.
+[ ] Missing file without -f reports and continues.
+[ ] -- allows option-looking file.
+[ ] Directory operand fails without recursive support.
+[ ] Refuses . and ...
+[ ] Symlink removal removes link, not target.
+[ ] Partial failure continues where safe.
+[ ] Permission failure if practical.
+
+ls:
+
+[ ] No operands lists current directory.
+[ ] Directory operand lists that directory.
+[ ] File operand prints operand.
+[ ] Visible entries sorted bytewise.
+[ ] Hidden entries omitted by default.
+[ ] -a includes . and ...
+[ ] -A includes hidden but omits . and ...
+[ ] -d prints directory operands.
+[ ] -l prints long metadata for files.
+[ ] -l prints long metadata for directories.
+[ ] -l symlink output includes arrow and target.
+[ ] -ld symlink directory prints link metadata if SPEC says so.
+[ ] Broken symlink behavior.
+[ ] Multiple file operands sorted before directories.
+[ ] Multiple directory operands with headers.
+[ ] Blank separation between multiple directory listings.
+[ ] Missing operand reports stderr and continues.
+[ ] Unknown option exits 2.
+[ ] -- allows option-looking operand.
+[ ] stdout write failure exits 1.
+[ ] Exact time formatting only with TZ pinned.
+[ ] Owner/group name fallback tested through lib where command output is unstable.
+
+
+10. Library C coverage buckets
+------------------------------
+
+pish_getopt:
+
+[ ] No options.
+[ ] Single short option.
+[ ] Clustered short options.
+[ ] Option requiring argument if supported.
+[ ] Missing option argument.
+[ ] Unknown option.
+[ ] -- stops option parsing.
+[ ] Option-looking operand after --.
+[ ] pish_optind final position.
+[ ] pish_opterr behavior if specified.
+
+pish_full_write:
+
+[ ] Writes complete buffer.
+[ ] Handles short writes if fixture possible.
+[ ] Handles EINTR if fixture possible.
+[ ] Reports write error.
+[ ] Zero-length write behavior.
+
+pish_read_retry:
+
+[ ] Reads bytes.
+[ ] Handles EOF.
+[ ] Handles EINTR if fixture possible.
+[ ] Reports read error.
+
+pish_copy_fd:
+
+[ ] Copies complete stream.
+[ ] Handles empty input.
+[ ] Handles read failure if fixture possible.
+[ ] Handles write failure.
+[ ] Does not report success after output failure.
+
+pish_xstrtol / parsing:
+
+[ ] Valid signed long.
+[ ] Valid unsigned long.
+[ ] Empty string rejected.
+[ ] Trailing garbage rejected.
+[ ] Overflow rejected.
+[ ] Negative to unsigned rejected if required.
+[ ] Boundary values.
+
+mode:
+
+[ ] Parse octal mode.
+[ ] Reject invalid digits.
+[ ] Reject empty mode.
+[ ] Reject oversized mode.
+[ ] Format regular file mode.
+[ ] Format directory mode.
+[ ] Format symlink mode.
+[ ] Format setuid/setgid/sticky bits.
+[ ] Type letter for known file types.
+[ ] Unknown type letter fallback.
+
+dir:
+
+[ ] Opens current directory.
+[ ] Missing directory open failure.
+[ ] Iteration reaches EOF cleanly.
+[ ] Dot entries behavior.
+[ ] Close success.
+[ ] Error reporting path if fixture possible.
+
+stat / path:
+
+[ ] Dot-or-dotdot detection.
+[ ] Path join helper if present.
+[ ] Stat wrappers preserve errno as documented.
+[ ] lstat/stat behavior around symlinks where supported.
+
+time:
+
+[ ] Recent time format.
+[ ] Old time format.
+[ ] Future time boundary.
+[ ] Month names.
+[ ] Day spacing.
+[ ] TZ-pinned deterministic output.
+
+idname:
+
+[ ] uid lookup returns name or numeric fallback.
+[ ] gid lookup returns name or numeric fallback.
+[ ] Negative cache behavior if observable.
+[ ] Cache replacement behavior if observable without host dependency.
+
+compat:
+
+[ ] stat missing path sets ENOENT.
+[ ] stat dot reports directory.
+[ ] getcwd returns absolute path.
+[ ] getcwd small buffer sets ERANGE.
+[ ] opendir dot succeeds.
+[ ] readdir reaches clean EOF.
+[ ] readdir sees dot entries if compat layer promises it.
+[ ] closedir succeeds.
+[ ] opendir missing path sets ENOENT.
+[ ] pwd/grp lookup absence does not crash.
+[ ] ACK-specific struct field assumptions are covered.
+
+
+11. Documentation and policy updates
+------------------------------------
+
+[ ] After layout is accepted, update SPEC section 42 deliberately.
+[ ] Mention command test layout.
+[ ] Mention C test layout.
+[ ] Mention ptest.
+[ ] Mention POSIX sh requirements.
+[ ] Mention bwrap behavior remains default.
+[ ] Mention test file granularity policy.
+[ ] Update README only if its test-suite description becomes inaccurate.
+[ ] Update AGENTS.md only if the agent guidance needs new hard rules.
+
+
+12. Verification checklist for this project
+-------------------------------------------
+
+[ ] git status --short before large edits.
+[ ] git diff --check before finishing patches.
+[ ] make test.
+[ ] make test BWRAP_TEST=false when debugging direct runner behavior.
+[ ] make clean.
+[ ] make CONFIG=config.ack-linux386.mk test if ACK is available.
+[ ] If ACK is unavailable, record that clearly.
+[ ] Ensure no generated bin/ or obj/ files are committed.
+[ ] Ensure unrelated dirty worktree changes are not reverted.
