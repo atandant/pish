@@ -23,6 +23,10 @@ got=$?
 printf ".\n..\n.hidden\nalpha\nzeta\n" >"$tmp/want"
 if test "$got" -eq 0 && cmp -s "$tmp/out" "$tmp/want" && test ! -s "$tmp/err"; then ok "ls -Aa includes all dot entries"; else not_ok "ls -Aa includes all dot entries"; fi
 
+"$PISH_ROOT/bin/ls" -1a "$tmp/base" >"$tmp/out" 2>"$tmp/err"
+got=$?
+if test "$got" -eq 0 && cmp -s "$tmp/out" "$tmp/want" && test ! -s "$tmp/err"; then ok "ls -1 combines with -a as a no-op"; else not_ok "ls -1 combines with -a as a no-op"; fi
+
 "$PISH_ROOT/bin/ls" -la "$tmp/base" >"$tmp/out" 2>"$tmp/err"
 got=$?
 set -- `cat "$tmp/out"`

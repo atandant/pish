@@ -20,6 +20,10 @@ if test "$got" -eq 0 && cmp -s "$tmp/out" "$tmp/want" && test ! -s "$tmp/err"; t
 got=$?
 if test "$got" -eq 0 && cmp -s "$tmp/out" "$tmp/want" && test ! -s "$tmp/err"; then ok "ls directory lists that directory"; else not_ok "ls directory lists that directory"; fi
 
+"$PISH_ROOT/bin/ls" -1 "$tmp/base" >"$tmp/out" 2>"$tmp/err"
+got=$?
+if test "$got" -eq 0 && cmp -s "$tmp/out" "$tmp/want" && test ! -s "$tmp/err"; then ok "ls -1 keeps one-entry-per-line output"; else not_ok "ls -1 keeps one-entry-per-line output"; fi
+
 "$PISH_ROOT/bin/ls" "$tmp/base/zeta" >"$tmp/out" 2>"$tmp/err"
 got=$?
 printf "%s\n" "$tmp/base/zeta" >"$tmp/want"

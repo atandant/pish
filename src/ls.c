@@ -409,11 +409,13 @@ char **argv;
 	opts.almost_all = 0;
 	opts.directory = 0;
 	opts.longfmt = 0;
-	while ((c = pish_getopt(argc, argv, "Aadl")) != -1) {
+	while ((c = pish_getopt(argc, argv, "1Aadl")) != -1) {
 		if (c == 'a')
 			opts.all = 1;
 		else if (c == 'A')
 			opts.almost_all = 1;
+		else if (c == '1')
+			;
 		else if (c == 'd')
 			opts.directory = 1;
 		else if (c == 'l')

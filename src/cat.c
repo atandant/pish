@@ -66,6 +66,7 @@ char **argv;
 	int i;
 	int dashdash;
 	int status;
+	int input_seen;
 	int r;
 
 	pish_init(argv[0]);
@@ -77,6 +78,8 @@ char **argv;
 			dashdash = i;
 			break;
 		}
+		if (strcmp(argv[i], "-u") == 0)
+			continue;
 		if (argv[i][0] == '-' && argv[i][1] != '\0'
 		    && strcmp(argv[i], "-") != 0) {
 			pish_warn1("unknown option", argv[i]);
@@ -84,8 +87,24 @@ char **argv;
 		}
 	}
 
+	status = 0;
+	input_seen = 0;
 	i = 1;
-	if (argc == 1 || (argc == 2 && dashdash == 1)) {
+	while (i < argc) {
+		if (i == dashdash ||
+		    (strcmp(argv[i], "-u") == 0 && (dashdash < 0 || i < dashdash))) {
+			i++;
+			continue;
+		}
+		input_seen = 1;
+		r = catfile(argv[i]);
+		if (r == 2)
+			return 1;
+		if (r != 0)
+			status = 1;
+		i++;
+	}
+	if (!input_seen) {
 		r = pish_copy_fd(0, 1);
 		if (r == -1) {
 			pish_warn_errno("read");
@@ -95,21 +114,6 @@ char **argv;
 			pish_warn_errno("write");
 			return 1;
 		}
-		return 0;
-	}
-
-	status = 0;
-	while (i < argc) {
-		if (i == dashdash) {
-			i++;
-			continue;
-		}
-		r = catfile(argv[i]);
-		if (r == 2)
-			return 1;
-		if (r != 0)
-			status = 1;
-		i++;
 	}
 	return status;
 }

@@ -1407,18 +1407,21 @@ Purpose:
 Supported forms:
 
     cat
+    cat -u
     cat file...
+    cat -u file...
     cat -
     cat file - file
     cat -- file...
 
 Options:
 
-    none in version 0.0.1
+    -u accepted as a compatibility no-op
 
 Option parsing:
 
     -- ends option parsing
+    -u before -- is accepted and is not an operand
     any other option-looking operand before -- is an unknown option
 
 Operands:
@@ -1431,6 +1434,7 @@ Behavior:
     with no operands, copy stdin to stdout
     with operands, process them in order
     for "-", copy stdin at that position
+    -u does not change output or buffering behavior
     copy bytes without transformation
     continue after input open/read errors when later operands remain
     return failure if any input failed
@@ -2066,6 +2070,7 @@ Supported forms:
     ls -d
     ls -l
     ls -Al
+    ls -1
     ls -dl
     ls -la
     ls path...
@@ -2074,12 +2079,15 @@ Supported forms:
     ls -d path...
     ls -l path...
     ls -Al path...
+    ls -1 path...
     ls -dl path...
     ls -la path...
     ls -- path...
 
 Options:
 
+    -1 accepted as a compatibility no-op because output is already one
+        entry per line
     -A include dot-prefixed entries except "." and ".."
     -a include dot entries
     -d print directory operands themselves instead of listing their
@@ -2157,7 +2165,6 @@ Usage errors:
 Unsupported:
 
     -R
-    -1
     -F
     -h
     color
