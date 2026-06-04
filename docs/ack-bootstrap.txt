@@ -1,0 +1,31 @@
+ACK bootstrap on Arch Linux (WSL2)
+==================================
+
+pish does not build ACK automatically.  Use the bootstrap script after
+installing ACK's host dependencies:
+
+    sh toolchain/downloadtoolchain.sh
+    make CONFIG=config.ack-linux386.mk test
+
+Host packages on Arch (ACK build only):
+
+    base-devel flex bison python lua lua-posix git
+
+The script clones https://github.com/davidgiven/ack.git into
+toolchain/temp/ack-src, pins ACK_COMMIT (default cd8805a0), sets
+PLATS=linux386 and PREFIX to toolchain/ack, then runs make && make install.
+
+ACK-built pish utilities are 32-bit ELF (linux386).  On x86_64 Arch they
+run via the kernel ia32 compat layer; no separate lib32-glibc package was
+required for verification on WSL2 in 2026-06.
+
+Verification recorded:
+
+    ACK commit cd8805a0ad462c120ef394225c73ce725d271740
+    make CONFIG=config.ack-linux386.mk test (bubblewrap default)
+
+Environment variables for the bootstrap script:
+
+    ACK_REPO       git remote (default upstream davidgiven/ack)
+    ACK_COMMIT     git commit to checkout (default pinned above)
+    ACK_JOBS       parallel make jobs (default nproc)

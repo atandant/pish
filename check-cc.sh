@@ -100,7 +100,7 @@ for hdr in $HEADERS; do
 done
 
 # 5. Probe link support
-SYMBOLS="open close read write unlink rmdir getcwd stat mkdir chmod utime opendir readdir closedir getpwuid getgrgid"
+SYMBOLS="open close read write unlink rmdir getcwd stat mkdir chmod utime readlink opendir readdir closedir getpwuid getgrgid"
 MISSING_SYMBOLS=""
 for sym in $SYMBOLS; do
 	sym_macro=$(echo "$sym" | tr 'a-z' 'A-Z')
@@ -139,7 +139,7 @@ if [ $NEED_COMPAT -eq 1 ]; then
 				;;
 		esac
 		case "$MISSING_SYMBOLS" in
-			*rmdir*|*utime*|*getcwd*)
+			*rmdir*|*utime*|*getcwd*|*readlink*)
 				COMPAT_OBJS="$COMPAT_OBJS obj/compat/ack-linux386/sysunix.o"
 				;;
 		esac

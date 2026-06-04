@@ -8,6 +8,7 @@
 
 #define PISH_NR_UTIME 30
 #define PISH_NR_RMDIR 40
+#define PISH_NR_READLINK 85
 #define PISH_NR_GETCWD 183
 
 typedef unsigned long pish_quad;
@@ -27,6 +28,16 @@ const char *path;
 const struct utimbuf *times;
 {
 	return (int)_syscall(PISH_NR_UTIME, (pish_quad)path, (pish_quad)times, 0);
+}
+
+int
+readlink(path, buf, bufsiz)
+const char *path;
+char *buf;
+size_t bufsiz;
+{
+	return (int)_syscall(PISH_NR_READLINK, (pish_quad)path, (pish_quad)buf,
+	    (pish_quad)bufsiz);
 }
 
 char *

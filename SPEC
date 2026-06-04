@@ -292,6 +292,12 @@ For getpwuid and getgrgid on ACK linux386, pish may provide implementations
 that always report no database entry.  The required project behavior is then
 the documented decimal uid/gid fallback.
 
+When ACK's <sys/types.h> omits uid_t and gid_t, the ACK linux386 profile may
+provide a shadow header under include/compat/ack-linux386/sys/types.h.
+
+When ACK's C library omits readlink, the ACK linux386 profile may provide
+readlink via the same syscall-wrapper layer as rmdir, utime, and getcwd.
+
 Version 0.0.2 adds, for directory-aware utilities:
 
     opendir

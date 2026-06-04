@@ -13,7 +13,7 @@ compiler        profile                  host/runtime       build   tests   stat
 gcc 15.2.1      config.mk                Linux x86_64 WSL2  yes     yes     local development
 gcc 15.2.1      config.gcc.mk            Linux x86_64 WSL2  yes     yes     local development
 tcc 0.9.28rc    config.tcc.mk            Linux x86_64 WSL2  yes     yes     local development
-ACK linux386    config.ack-linux386.mk   Linux i386 ELF     yes     no      experimental
+ACK linux386    config.ack-linux386.mk   Arch Linux WSL2    yes     yes     verified 2026-06-04
 pcc             none yet                 unknown            no      no      untested
 bcc             none yet                 unknown            no      no      target undecided
 
@@ -23,9 +23,13 @@ Notes
 
 The default config.mk is for local development and diagnostics.
 
-ACK remains the canonical compiler policy target, but the ACK linux386 profile
-is experimental because generated binaries currently fail at runtime with
-SIGSYS in this environment.
+ACK remains the canonical compiler policy target.  The ACK linux386 profile is
+explicit opt-in via config.ack-linux386.mk.  Bootstrap upstream ACK with:
+
+    sh toolchain/downloadtoolchain.sh
+
+See docs/ack-bootstrap.txt for Arch WSL2 host dependencies and the pinned
+ACK commit (cd8805a0ad462c120ef394225c73ce725d271740 at last verification).
 
 pcc and bcc profiles should be added only after testing the exact compiler
 and target runtime.

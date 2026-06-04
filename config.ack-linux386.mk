@@ -1,5 +1,4 @@
-#this is deprecated for now, till we figure out on how to
-#sort this out.
+# Explicit ACK linux386 profile (see docs/toolchains.txt and docs/ack-bootstrap.txt).
 CC = toolchain/ack/bin/ack
 CFLAGS = -mlinux386 -ansi -Iinclude/compat/ack-linux386 -Iinclude
 LDFLAGS = -mlinux386

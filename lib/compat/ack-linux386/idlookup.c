@@ -4,16 +4,14 @@
 #include <pwd.h>
 
 struct passwd *
-getpwuid(uid)
-uid_t uid;
+getpwuid(uid_t uid)
 {
 	(void)uid;
 	return 0;
 }
 
 struct group *
-getgrgid(gid)
-gid_t gid;
+getgrgid(gid_t gid)
 {
 	(void)gid;
 	return 0;

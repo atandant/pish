@@ -10,7 +10,7 @@ DEPFLAGS ?= -MMD -MP
 COMMANDS = true false echo cat pwd basename dirname yes wc head tee mkdir rmdir touch rm ls
 LIB_OBJS = obj/prog.o obj/error.o obj/getopt.o obj/io.o obj/xalloc.o obj/xstrtol.o obj/path.o obj/mode.o obj/dir.o obj/stat.o obj/time.o obj/idname.o $(COMPAT_OBJS)
 BINS = bin/true bin/false bin/echo bin/cat bin/pwd bin/basename bin/dirname bin/yes bin/wc bin/head bin/tee bin/mkdir bin/rmdir bin/touch bin/rm bin/ls
-LINK_SRCS =
+LINK_SRCS ?=
 BWRAP_TEST ?= true
 
 # Library test helpers built only for `make test`; never installed.
