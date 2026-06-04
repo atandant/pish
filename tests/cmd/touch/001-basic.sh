@@ -15,6 +15,10 @@ else
 	not_ok "multiple created files exist"
 fi
 
+check_empty_output "touch -c skips missing file" 0 \
+	"$PISH_ROOT/bin/touch" -c "$tmp/missing"
+if test ! -e "$tmp/missing"; then ok "touch -c did not create missing file"; else not_ok "touch -c did not create missing file"; fi
+
 make_file "$tmp/a" "keep
 "
 check_empty_output "touch preserves existing file contents" 0 \
@@ -22,6 +26,10 @@ check_empty_output "touch preserves existing file contents" 0 \
 want_text "$tmp/want" "keep
 "
 assert_cmp "existing file contents remain" "$tmp/a" "$tmp/want"
+
+check_empty_output "touch -c accepts existing file" 0 \
+	"$PISH_ROOT/bin/touch" -c "$tmp/a"
+assert_cmp "touch -c keeps existing contents" "$tmp/a" "$tmp/want"
 
 mkdir "$tmp/dir"
 check_empty_output "touch updates directory operand" 0 \

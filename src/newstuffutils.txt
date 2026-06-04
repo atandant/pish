@@ -1,0 +1,11 @@
+coreutils refinement bucket list
+===============================
+
+[x] touch -c: do not create missing operands
+[x] head -c: print first bytes instead of lines
+[ ] cat -u: accept as a compatibility no-op
+[ ] ls -1: accept as a compatibility no-op while output remains one entry per line
+[ ] rmdir -p: remove empty parent directories after the named operand
+[ ] mkdir -p: create missing parent directories and accept existing directories
+[ ] rm -i: interactive removal prompt
+[ ] ls -F: append file-type indicators

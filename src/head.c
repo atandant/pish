@@ -8,7 +8,7 @@
 #include <unistd.h>
 
 static int
-headfd(fd, lines)
+head_lines_fd(fd, lines)
 int fd;
 unsigned long lines;
 {
@@ -39,9 +39,49 @@ unsigned long lines;
 }
 
 static int
-headfile(name, lines)
+head_bytes_fd(fd, bytes)
+int fd;
+unsigned long bytes;
+{
+	char buf[8192];
+	int n;
+	unsigned want;
+
+	while (bytes > 0) {
+		want = sizeof(buf);
+		if (bytes < (unsigned long)want)
+			want = (unsigned)bytes;
+		n = read(fd, buf, want);
+		if (n < 0) {
+			if (errno == EINTR)
+				continue;
+			return -1;
+		}
+		if (n == 0)
+			return 0;
+		if (pish_full_write(1, buf, n) < 0)
+			return -2;
+		bytes -= (unsigned long)n;
+	}
+	return 0;
+}
+
+static int
+headfd(fd, count, bytes_mode)
+int fd;
+unsigned long count;
+int bytes_mode;
+{
+	if (bytes_mode)
+		return head_bytes_fd(fd, count);
+	return head_lines_fd(fd, count);
+}
+
+static int
+headfile(name, count, bytes_mode)
 char *name;
-unsigned long lines;
+unsigned long count;
+int bytes_mode;
 {
 	int fd;
 	int r;
@@ -53,7 +93,7 @@ unsigned long lines;
 		return 1;
 	}
 	status = 0;
-	r = headfd(fd, lines);
+	r = headfd(fd, count, bytes_mode);
 	if (r == -1) {
 		pish_warn_errno1("read", name);
 		status = 1;
@@ -76,16 +116,25 @@ char **argv;
 	int c;
 	int r;
 	int status;
-	unsigned long lines;
+	int bytes_mode;
+	unsigned long count;
 
 	pish_init(argv[0]);
-	lines = 10;
-	while ((c = pish_getopt(argc, argv, "n:")) != -1) {
+	count = 10;
+	bytes_mode = 0;
+	while ((c = pish_getopt(argc, argv, "c:n:")) != -1) {
 		if (c == 'n') {
-			if (pish_parse_ulong(pish_optarg, &lines) < 0) {
+			if (pish_parse_ulong(pish_optarg, &count) < 0) {
 				pish_warn1("invalid line count", pish_optarg);
 				return 2;
 			}
+			bytes_mode = 0;
+		} else if (c == 'c') {
+			if (pish_parse_ulong(pish_optarg, &count) < 0) {
+				pish_warn1("invalid byte count", pish_optarg);
+				return 2;
+			}
+			bytes_mode = 1;
 		} else {
 			pish_warn("unknown option");
 			return 2;
@@ -93,7 +142,7 @@ char **argv;
 	}
 
 	if (pish_optind == argc) {
-		r = headfd(0, lines);
+		r = headfd(0, count, bytes_mode);
 		if (r == -1) {
 			pish_warn_errno("read");
 			return 1;
@@ -107,7 +156,7 @@ char **argv;
 
 	status = 0;
 	while (pish_optind < argc) {
-		r = headfile(argv[pish_optind], lines);
+		r = headfile(argv[pish_optind], count, bytes_mode);
 		if (r == 2)
 			return 1;
 		if (r != 0)

@@ -1785,12 +1785,15 @@ Supported forms:
 
     head
     head file...
+    head -c count
+    head -ccount
     head -n count
     head -ncount
     head -- file...
 
 Options:
 
+    -c count
     -n count
 
 Default:
@@ -1802,6 +1805,9 @@ Behavior:
     no operands means stdin
     count must be a non-negative decimal integer
     count 0 prints nothing
+    -c counts bytes
+    -n counts lines
+    later -c or -n options override earlier count options
     multiple files are processed in order
 
 Exit status:
@@ -1811,8 +1817,7 @@ Exit status:
     2 on usage error
 
 Unsupported:
-
-    -c
+    none beyond unsupported general options
     -q
     -v
     negative counts
@@ -1951,14 +1956,16 @@ Status:
 Supported forms:
 
     touch file...
+    touch -c file...
 
 Options:
 
-    none in version 0.0.1
+    -c
 
 Behavior:
 
     create file if missing
+    with -c, do not create missing files
     update access and modification time if possible
     process multiple operands
     report partial failures

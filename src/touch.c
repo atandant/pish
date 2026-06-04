@@ -19,8 +19,9 @@
  */
 
 static int
-touch_one(name)
+touch_one(name, no_create)
 char *name;
+int no_create;
 {
 	int fd;
 	int e;
@@ -33,6 +34,8 @@ char *name;
 		pish_warn_errno1("utime", name);
 		return 1;
 	}
+	if (no_create)
+		return 0;
 
 	fd = open(name, O_WRONLY | O_CREAT | O_NONBLOCK, 0666);
 	if (fd < 0) {
@@ -56,12 +59,18 @@ int argc;
 char **argv;
 {
 	int c;
+	int no_create;
 	int status;
 
 	pish_init(argv[0]);
-	while ((c = pish_getopt(argc, argv, "")) != -1) {
-		pish_warn("unknown option");
-		return 2;
+	no_create = 0;
+	while ((c = pish_getopt(argc, argv, "c")) != -1) {
+		if (c == 'c')
+			no_create = 1;
+		else {
+			pish_warn("unknown option");
+			return 2;
+		}
 	}
 	if (pish_optind == argc) {
 		pish_warn("missing operand");
@@ -70,7 +79,7 @@ char **argv;
 
 	status = 0;
 	while (pish_optind < argc) {
-		if (touch_one(argv[pish_optind]) != 0)
+		if (touch_one(argv[pish_optind], no_create) != 0)
 			status = 1;
 		pish_optind++;
 	}
