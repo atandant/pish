@@ -19,4 +19,12 @@ check_empty_output "mkdir accepts bare zero mode" 0 \
 	"$PISH_ROOT/bin/mkdir" -m 0 "$tmp/zero"
 if test -d "$tmp/zero"; then ok "bare-zero mode directory exists"; else not_ok "bare-zero mode directory exists"; fi
 
+check_empty_output "mkdir -p accepts mode for nested directory" 0 \
+	"$PISH_ROOT/bin/mkdir" -p -m 700 "$tmp/p/a/b"
+if test -d "$tmp/p/a/b"; then ok "mkdir -p mode nested directory exists"; else not_ok "mkdir -p mode nested directory exists"; fi
+
+check_empty_output "mkdir -p handles restrictive final mode" 0 \
+	"$PISH_ROOT/bin/mkdir" -p -m 0 "$tmp/restrict/a/b"
+if test -d "$tmp/restrict/a/b"; then ok "mkdir -p restrictive final directory exists"; else not_ok "mkdir -p restrictive final directory exists"; fi
+
 finish

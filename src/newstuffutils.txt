@@ -1,11 +1,12 @@
 coreutils refinement bucket list
 ===============================
-
+seeing a hashtag means defer, 
 [x] touch -c: do not create missing operands
 [x] head -c: print first bytes instead of lines
 [x] cat -u: accept as a compatibility no-op
 [x] ls -1: accept as a compatibility no-op while output remains one entry per line
-[ ] rmdir -p: remove empty parent directories after the named operand
-[ ] mkdir -p: create missing parent directories and accept existing directories
-[ ] rm -i: interactive removal prompt
+[x] rmdir -p: remove empty parent directories after the named operand
+[x] mkdir -p: create missing parent directories and accept existing directories
+# [ ] rm -i: interactive removal prompt (wanna know why? because i am worried that we might get
+the UI wrong, you know?)
 [ ] ls -F: append file-type indicators

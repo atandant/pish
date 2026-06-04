@@ -1883,16 +1883,24 @@ Status:
 Supported forms:
 
     mkdir dir...
+    mkdir -p dir...
     mkdir -m mode dir...
+    mkdir -p -m mode dir...
 
 Options:
 
     -m mode
+    -p create missing parent directories and accept existing directories
 
 Behavior:
 
     create each named directory
     mode is octal only in version 0.0.1
+    with -p, create missing parent directories needed for each operand
+    with -p, an existing directory operand is success
+    with -p, an existing non-directory operand is a runtime failure
+    with -p and -m, mode applies to final named directories created by
+        this command; intermediate parents use the normal mkdir mode
     process multiple operands
     report partial failures
 
@@ -1904,7 +1912,6 @@ Exit status:
 
 Unsupported:
 
-    -p
     symbolic modes
     verbose output
 
@@ -1923,14 +1930,20 @@ Status:
 Supported forms:
 
     rmdir dir...
+    rmdir -p dir...
 
 Options:
 
-    none
+    -p remove empty parent directories after each named directory
 
 Behavior:
 
     remove each named empty directory
+    with -p, after removing an operand, remove each empty parent
+        directory named by that operand until no parent remains or a
+        parent removal fails
+    with -p, a parent removal failure is a runtime failure and later
+        operands are still processed
     process operands in order
     report partial failures
 
@@ -1941,8 +1954,7 @@ Exit status:
     2 on usage error
 
 Unsupported:
-
-    -p
+    verbose output
     ignore-fail-on-non-empty
 
 
