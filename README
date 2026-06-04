@@ -8,7 +8,8 @@ Project identity:
 
     GNU-shaped, POSIX-minded, ACK-built.
 
-Version 0.0.1 is not complete yet.  The current implementation includes:
+pish is unreleased and currently has no authoritative version target.  The
+current implementation includes:
 
     true
     false

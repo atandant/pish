@@ -1,12 +1,14 @@
 pish specification
 ==================
 
-Version: 0.0.1-planning
-Project version target: 0.0.1 (heavily outdated)
+Version: intentionally unset
+Project version target: intentionally unset
 Status: binding project specification for initial implementation
-this is going to be deprecated, all rules and laws apply here, but any features that are outdated
-will probably never be updated, in favor of cleaner handiling of the codebase, since SPEC is getting
-out of hand in its size.
+
+Version numbers and release targets in this document are not authoritative.
+They are historical planning labels kept only where old sections still need
+context.  Current work must not infer a release number from this file until a
+new version policy is written deliberately.
 
 
 0. Purpose of this document
@@ -28,7 +30,7 @@ It defines:
     diagnostics
     exit status rules
     testing policy
-    v0.0.1 implementation phases
+    implementation phases
 
 This file is not a high-level overview.
 
@@ -144,34 +146,19 @@ release-ready.
 4. Version policy
 -----------------
 
-The current target version is:
+pish has no authoritative current release number or release target in this
+document.
 
-    0.0.1
+Old version strings in SPEC are compatibility and planning history.  They are
+not current release promises and must not be used to decide whether a checkout
+is released, complete, or ready to tag.
 
-Version 0.0.1 means:
+Until a new version policy is written deliberately:
 
-    the first intentionally specified implementation release
-    not a complete userland
-    not a stable internal API promise
-    not full POSIX conformance
-    not GNU compatibility
-    ACK buildability is mandatory
-    command behavior is documented command-by-command
-
-Version 0.0.1 is complete only after all three implementation stages are
-finished.
-
-The three stages are:
-
-    Stage 1: foundation and milestone 0 commands
-    Stage 2: utility expansion
-    Stage 3: refinement, bug hunting, and tests
-
-A partial Stage 1 build is not version 0.0.1.
-
-A partial Stage 2 build is not version 0.0.1.
-
-A build that skips Stage 3 is not version 0.0.1.
+    do not add new current-version claims
+    do not treat historical stage labels as release requirements
+    describe the checkout as unreleased
+    document command behavior directly instead of tying it to a version number
 
 
 5. Toolchain policy

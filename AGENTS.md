@@ -67,45 +67,22 @@ They are useful for task tracking, but they do not override SPEC.
 Version policy
 --------------
 
-pish uses SemVer-style release tags:
+pish currently has no authoritative release number or release target.
 
-    vMAJOR.MINOR.PATCH
+Do not infer a current release from old SPEC planning labels such as 0.0.1 or
+0.0.2, and do not introduce replacement targets casually.  The project owner
+will resolve the version scheme later in a deliberate policy patch.
 
-Do not invent four-component versions such as:
-
-    v0.0.1.1
-    0.1.0.1
-
-Current policy:
+Current wording:
 
     current release: none
-    next release target: v0.1.0
-    current checkout wording: unreleased, targeting v0.1.0
-
-Use release candidates only when preparing a real tag:
-
-    v0.1.0-rc.1
-    v0.1.0-rc.2
-
-Meaning of version components before 1.0:
-
-    PATCH increments are for fixes only.
-    MINOR increments are for new supported commands, options, or documented
-        behavior changes.
-    MAJOR stays 0 until the project is ready to promise stable documented
-        behavior for script users.
-
-Examples:
-
-    v0.1.1  fix ls output failure handling, fix ACK build issue, fix tests
-    v0.2.0  add chmod, add cp, add ls -l, or change documented behavior
-    v1.0.0  first stable compatibility promise
+    next release target: unset
+    current checkout wording: unreleased
 
 Wording rules:
 
-    Use "unreleased, targeting v0.1.0" for the current working tree.
+    Use "unreleased" for the current working tree.
     Use "the first release" when the exact number is not important.
-    Use "pre-1.0" for broad compatibility policy.
     Do not call an incomplete development checkout "released".
 
 When changing version text, update all affected user-facing and binding files
@@ -122,8 +99,8 @@ requires the version-policy change.
 
 A proper version-policy patch should contain:
 
-    1. The new version target or release tag.
-    2. The status wording, for example "unreleased, targeting v0.1.0".
+    1. The new version target or release tag, or an explicit unset policy.
+    2. The status wording, for example "unreleased".
     3. The reason for the change.
     4. Any changed release rules, if applicable.
     5. Synchronized updates to SPEC, README, and other affected docs.
