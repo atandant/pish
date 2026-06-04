@@ -19,4 +19,8 @@ want_text "$tmp/want" ".
 "
 check_stdout_file "basename empty path" 0 "$tmp/want" "$PISH_ROOT/bin/basename" ""
 
+want_text "$tmp/want" "--
+"
+check_stdout_file "basename treats -- as operand" 0 "$tmp/want" "$PISH_ROOT/bin/basename" --
+
 finish

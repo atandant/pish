@@ -56,4 +56,24 @@ x
 check_stdout_file "head multiple files concatenate without headers" 0 "$tmp/want" \
 	"$PISH_ROOT/bin/head" -n1 "$tmp/a" "$tmp/b"
 
+want_text "$tmp/want" "1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+"
+check_stdout_file "head count larger than file prints whole file" 0 "$tmp/want" \
+	"$PISH_ROOT/bin/head" -n20 "$tmp/a"
+
+make_file "$tmp/nonl" "abc"
+want_text "$tmp/want" "abc"
+check_stdout_file "head preserves no-final-newline input" 0 "$tmp/want" \
+	"$PISH_ROOT/bin/head" -n1 "$tmp/nonl"
+
 finish

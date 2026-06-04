@@ -21,4 +21,8 @@ def
 "
 check_stdin_stdout_file "cat handles stdin operand in order" 0 "$tmp/stdin" "$tmp/want" "$PISH_ROOT/bin/cat" "$tmp/a" - "$tmp/b"
 
+want_text "$tmp/want" "middle
+"
+check_stdin_stdout_file "cat repeated stdin operand reaches EOF" 0 "$tmp/stdin" "$tmp/want" "$PISH_ROOT/bin/cat" - -
+
 finish

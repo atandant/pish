@@ -22,6 +22,11 @@ want_text "$tmp/want" "2 14 $tmp/a
 check_stdout_file "wc attached options print in option order" 0 "$tmp/want" \
 	"$PISH_ROOT/bin/wc" -cl "$tmp/a"
 
+want_text "$tmp/want" "2 3 14 $tmp/a
+"
+check_stdout_file "wc repeated options do not duplicate columns" 0 "$tmp/want" \
+	"$PISH_ROOT/bin/wc" -llwwcc "$tmp/a"
+
 want_text "$tmp/want" "16
 "
 check_stdin_stdout_file "wc reads stdin" 0 "$tmp/in" "$tmp/want" \

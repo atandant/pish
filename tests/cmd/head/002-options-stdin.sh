@@ -20,6 +20,13 @@ want_text "$tmp/want" "s1
 check_stdin_stdout_file "head reads stdin" 0 "$tmp/in" "$tmp/want" \
 	"$PISH_ROOT/bin/head" -n 1
 
+want_text "$tmp/want" "s1
+s2
+s3
+"
+check_stdin_stdout_file "head default reads stdin" 0 "$tmp/in" "$tmp/want" \
+	"$PISH_ROOT/bin/head"
+
 want_text "$tmp/want" ""
 check_stdin_stdout_file "head -n0 consumes no stdin output" 0 "$tmp/in" "$tmp/want" \
 	"$PISH_ROOT/bin/head" -n 0

@@ -23,4 +23,8 @@ want_text "$tmp/want" ".
 "
 check_stdout_file "dirname empty path" 0 "$tmp/want" "$PISH_ROOT/bin/dirname" ""
 
+want_text "$tmp/want" ".
+"
+check_stdout_file "dirname treats -- as operand" 0 "$tmp/want" "$PISH_ROOT/bin/dirname" --
+
 finish
