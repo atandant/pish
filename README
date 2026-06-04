@@ -31,6 +31,7 @@ current implementation includes:
 Build:
 
     make
+    make help
 
 The default local development compiler is set in config.mk:
 

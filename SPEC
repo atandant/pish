@@ -563,6 +563,14 @@ Expected targets:
     make clean
     make test
     make install
+    make help
+    make configure
+
+Compile rules may pass DEPFLAGS (typically -MMD -MP) so make reads obj/*.d,
+obj/compat/ack-linux386/*.d, and tests/obj/*.d for header dependencies.
+The ACK linux386 profile may leave DEPFLAGS empty when the compiler does
+not support -MMD; run make clean after profile or header layout changes
+in that case.
 
 The first supported build model is separate utility binaries.
 

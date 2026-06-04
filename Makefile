@@ -5,6 +5,8 @@ CONFIG ?= config.mk
 endif
 include $(CONFIG)
 
+DEPFLAGS ?= -MMD -MP
+
 COMMANDS = true false echo cat pwd basename dirname yes wc head tee mkdir rmdir touch rm ls
 LIB_OBJS = obj/prog.o obj/error.o obj/getopt.o obj/io.o obj/xalloc.o obj/xstrtol.o obj/path.o obj/mode.o obj/dir.o obj/stat.o obj/time.o obj/idname.o $(COMPAT_OBJS)
 BINS = bin/true bin/false bin/echo bin/cat bin/pwd bin/basename bin/dirname bin/yes bin/wc bin/head bin/tee bin/mkdir bin/rmdir bin/touch bin/rm bin/ls
@@ -22,25 +24,25 @@ bin/%: obj/%.o $(LIB_OBJS)
 	mkdir -p bin
 	$(CC) $(LDFLAGS) -o $@ $(LINK_SRCS) obj/$*.o $(LIB_OBJS)
 
-obj/%.o: src/%.c include/pish.h
+obj/%.o: src/%.c
 	mkdir -p obj
-	$(CC) $(CFLAGS) -c -o $@ src/$*.c
+	$(CC) $(CFLAGS) $(DEPFLAGS) -c -o $@ src/$*.c
 
-obj/%.o: lib/%.c include/pish.h
+obj/%.o: lib/%.c
 	mkdir -p obj
-	$(CC) $(CFLAGS) -c -o $@ lib/$*.c
+	$(CC) $(CFLAGS) $(DEPFLAGS) -c -o $@ lib/$*.c
 
 obj/compat/ack-linux386/%.o: lib/compat/ack-linux386/%.c
 	mkdir -p obj/compat/ack-linux386
-	$(CC) $(CFLAGS) -c -o $@ lib/compat/ack-linux386/$*.c
+	$(CC) $(CFLAGS) $(DEPFLAGS) -c -o $@ lib/compat/ack-linux386/$*.c
 
 tests/bin/%: tests/obj/%.o $(LIB_OBJS)
 	mkdir -p tests/bin
 	$(CC) $(LDFLAGS) -o $@ $(LINK_SRCS) tests/obj/$*.o $(LIB_OBJS)
 
-tests/obj/%.o: tests/src/%.c include/pish.h
+tests/obj/%.o: tests/src/%.c
 	mkdir -p tests/obj
-	$(CC) $(CFLAGS) -c -o $@ tests/src/$*.c
+	$(CC) $(CFLAGS) $(DEPFLAGS) -c -o $@ tests/src/$*.c
 
 test: all $(TEST_BINS)
 	@case "$(BWRAP_TEST)" in \
@@ -52,10 +54,41 @@ test: all $(TEST_BINS)
 install: all
 	mkdir -p $(DESTDIR)$(PREFIX)/bin
 	for c in $(COMMANDS); do cp bin/$$c $(DESTDIR)$(PREFIX)/bin/$$c; done
+
 clean:
-	rm -f $(BINS) obj/*.o obj/compat/ack-linux386/*.o $(TEST_BINS) tests/obj/*.o
+	rm -f $(BINS) obj/*.o obj/*.d obj/compat/ack-linux386/*.o \
+		obj/compat/ack-linux386/*.d $(TEST_BINS) tests/obj/*.o tests/obj/*.d
 
 configure probe:
 	sh check-cc.sh > config.autogen.mk
 
-.PHONY: all test install clean configure probe
+help:
+	@echo "pish make targets"
+	@echo ""
+	@echo "  make, make all     build all utilities under bin/"
+	@echo "  make test          build and run the POSIX sh test suite"
+	@echo "  make install       install binaries to \$$(DESTDIR)\$$(PREFIX)/bin"
+	@echo "  make clean         remove binaries, objects, and .d dependency files"
+	@echo "  make help          show this message"
+	@echo "  make configure     write config.autogen.mk from check-cc.sh probes"
+	@echo "  make probe         alias for make configure"
+	@echo ""
+	@echo "Variables:"
+	@echo "  CONFIG=<file>      config.mk (default), config.gcc.mk, config.tcc.mk,"
+	@echo "                     config.ack-linux386.mk, or config.autogen.mk"
+	@echo "  BWRAP_TEST=true    run tests inside bubblewrap (default)"
+	@echo "  BWRAP_TEST=false   run tests directly on the host"
+	@echo "  DESTDIR=           install staging root (optional)"
+	@echo "  PREFIX=            install prefix from the active config (default /usr/local)"
+	@echo ""
+	@echo "Examples:"
+	@echo "  make test"
+	@echo "  make CONFIG=config.tcc.mk test"
+	@echo "  make CONFIG=config.ack-linux386.mk clean all test"
+	@echo "  make configure && make CONFIG=config.autogen.mk test"
+
+.PHONY: all test install clean configure probe help
+
+-include $(wildcard obj/*.d)
+-include $(wildcard obj/compat/ack-linux386/*.d)
+-include $(wildcard tests/obj/*.d)

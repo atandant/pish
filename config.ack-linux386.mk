@@ -12,3 +12,6 @@ COMPAT_OBJS = \
 	obj/compat/ack-linux386/idlookup.o
 
 LINK_SRCS = lib/compat/ack-linux386/ackrt.c
+
+# ACK does not use gcc-style -MMD dependency generation in this profile.
+DEPFLAGS =

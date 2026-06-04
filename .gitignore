@@ -6,5 +6,6 @@ toolchain/temp/*
 *.o
 tests/bin/*
 tests/obj*.o
+tests/obj/*.d
 config.autogen.mk
 tests/tmp/
