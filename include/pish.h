@@ -1,5 +1,18 @@
 /* SPDX-License-Identifier: GPL-2.0-only */
 
+/*
+ * pish.h -- public interface to the internal support library.
+ *
+ * Commands include this header and link lib/*.o; they must not reach into
+ * individual lib/*.c files.  Everything here is intentionally small and
+ * POSIX-oriented: diagnostics, option parsing, byte I/O, directory iteration,
+ * and helpers shared by ls/mkdir/wc-style utilities.
+ *
+ * Initialization: every command calls pish_init(argv[0]) once before other
+ * helpers.  That sets pish_progname, resets SIGPIPE to default (see prog.c),
+ * and installs the stderr-failure atexit hook used by error.c.
+ */
+
 #ifndef PISH_H
 #define PISH_H
 

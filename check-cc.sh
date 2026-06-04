@@ -114,6 +114,9 @@ for sym in $SYMBOLS; do
 done
 
 # 6. Apply compatibility layers if needed
+# When headers or libc symbols are missing, only the ack-linux386 profile is
+# wired today: compat headers shadow system includes and COMPAT_OBJS supply
+# syscall-level stubs.  Other compilers get a warning and no compat objects.
 NEED_COMPAT=0
 if [ -n "$MISSING_HEADERS" ] || [ -n "$MISSING_SYMBOLS" ]; then
 	NEED_COMPAT=1

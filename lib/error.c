@@ -1,5 +1,10 @@
 /* SPDX-License-Identifier: GPL-2.0-only */
 
+/*
+ * stderr diagnostics and fatal exits.  All stderr output goes through
+ * ewrite(), which records write failures for the prog.c atexit hook.
+ */
+
 #include "pish.h"
 
 #include <errno.h>

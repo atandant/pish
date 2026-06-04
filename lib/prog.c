@@ -1,5 +1,9 @@
 /* SPDX-License-Identifier: GPL-2.0-only */
 
+/*
+ * Program bootstrap: argv0 -> pish_progname, SIGPIPE default, atexit hook.
+ */
+
 #include "pish.h"
 
 #include <signal.h>

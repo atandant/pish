@@ -1,5 +1,10 @@
 /* SPDX-License-Identifier: GPL-2.0-only */
 
+/*
+ * basename -- last path component, optional suffix strip.
+ * dirname is the complementary prefix helper in dirname.c.
+ */
+
 #include "pish.h"
 
 #include <string.h>

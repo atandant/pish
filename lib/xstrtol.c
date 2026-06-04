@@ -4,6 +4,13 @@
 
 #include <limits.h>
 
+/*
+ * Strict decimal parsers for command options (head -n, wc has no numeric
+ * options).  Rejects empty strings, non-digits, and overflow.  pish_parse_long
+ * accepts a leading minus; pish_parse_ulong does not accept '+' or '-'.
+ * There is no strtol-style base detection or trailing junk tolerance.
+ */
+
 static int
 digit(c)
 int c;

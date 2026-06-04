@@ -1,5 +1,14 @@
 /* SPDX-License-Identifier: GPL-2.0-only */
 
+/*
+ * head -- copy the first N lines (-n, default 10) or bytes (-c) of input.
+ *
+ * Line mode reads one byte at a time so a line count is exact without
+ * buffering partial lines across read boundaries.  Byte mode uses an 8 KiB
+ * buffer like pish_copy_fd.  Per-operand read/close failures set status 1
+ * and continue; a stdout write failure returns immediately with status 1.
+ */
+
 #include "pish.h"
 
 #include <errno.h>

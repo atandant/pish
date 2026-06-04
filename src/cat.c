@@ -7,11 +7,16 @@
 #include <unistd.h>
 
 /*
- * cat copies bytes without transformation.  Input failures are reported per
- * operand and do not prevent later operands from being processed.
+ * cat -- concatenate inputs to stdout.
  *
- * The byte loop lives in pish_copy_fd(); see lib/io.c for return code
- * semantics (0 = clean EOF, -1 = read error, -2 = write error).
+ * Does not use pish_getopt: POSIX allows -u as a no-op and cat must treat
+ * every operand literally except an exact "--" that ends option scanning.
+ * Unknown -foo options are usage errors (exit 2).  A lone "-" operand reads
+ * stdin; with no operands, stdin is copied once.
+ *
+ * Input failures are reported per operand and do not stop later operands.
+ * Write failures exit 1 immediately (no success after a broken stdout).
+ * Byte copying is pish_copy_fd(); see lib/io.c for return codes.
  */
 
 static int

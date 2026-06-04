@@ -1,5 +1,21 @@
 /* SPDX-License-Identifier: GPL-2.0-only */
 
+/*
+ * ls -- sorted one-name-per-line listing with optional -l metadata.
+ *
+ * Operand handling splits paths into "print as files" vs "open as
+ * directories" (see file_kind).  Symlinks to directories are listed as
+ * directory contents unless -l is set, in which case the symlink itself is
+ * printed (POSIX/GNU convention for ls -l).  -d forces directory operands
+ * to be printed as themselves, not opened.
+ *
+ * Hidden names: -a shows all including . and ..; -A shows dot names except
+ * . and ..  Sorting is bytewise strcmp over entry names only.
+ *
+ * Internal status codes separate write failures (must not report success
+ * after a partial listing) from per-operand stat/readlink errors.
+ */
+
 #include "pish.h"
 
 #include <errno.h>
@@ -18,6 +34,7 @@
 #define S_ISLNK(m) (((m) & S_IFMT) == S_IFLNK)
 #endif
 
+/* LS_WRITE aborts the current listing; LS_FAIL continues other operands. */
 #define LS_OK 0
 #define LS_FAIL 1
 #define LS_WRITE 2
@@ -125,6 +142,11 @@ char *s;
 	return 0;
 }
 
+/*
+ * Grow a buffer until readlink fits.  ACK and glibc both may return the
+ * full target in one call when the buffer is large enough; when not, we
+ * double until the returned length is strictly less than cap.
+ */
 static char *
 readlink_target(path)
 char *path;
@@ -362,6 +384,12 @@ char *path;
 	return 0;
 }
 
+/*
+ * Classify an operand for the files-vs-dirs split.  stat() follows symlinks;
+ * when it fails we lstat() once to detect a symlink to a missing target.
+ * A second lstat after a successful stat detects a symlink to an existing
+ * file (dir bit clear but link bit set) so "ls link-to-dir" opens the dir.
+ */
 static int
 file_kind(path, kind)
 char *path;
@@ -449,6 +477,11 @@ char **argv;
 	status = 0;
 	operands = (size_t)(argc - pish_optind);
 
+	/*
+	 * Symlink-to-directory without -l: list the directory contents.
+	 * Symlink-to-directory with -l: print the symlink line (files list).
+	 * -d: always treat directory operands as single entries (files list).
+	 */
 	while (pish_optind < argc) {
 		if (file_kind(argv[pish_optind], &kind) < 0) {
 			pish_warn_errno1("stat", argv[pish_optind]);

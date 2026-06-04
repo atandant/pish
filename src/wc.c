@@ -1,5 +1,14 @@
 /* SPDX-License-Identifier: GPL-2.0-only */
 
+/*
+ * wc -- line, word, and byte counts.
+ *
+ * "Word" follows the traditional wc definition: a maximal run of non-space
+ * bytes; space is space, tab, newline, CR, form feed, or vertical tab.
+ * Partial read failures on one file do not skip the total line when multiple
+ * operands are given, but a stdout write failure exits immediately.
+ */
+
 #include "pish.h"
 
 #include <errno.h>

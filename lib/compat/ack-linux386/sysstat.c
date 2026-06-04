@@ -1,5 +1,11 @@
 /* SPDX-License-Identifier: GPL-2.0-only */
 
+/*
+ * Thin syscall wrappers for ACK linux386 where libc stat/mkdir/chmod are
+ * missing or incomplete.  Syscall numbers match the linux386 ACK target.
+ * Normal gcc/tcc builds link the host libc instead and omit these objects.
+ */
+
 #include <sys/stat.h>
 
 #define PISH_NR_CHMOD 15

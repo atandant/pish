@@ -1,5 +1,13 @@
 /* SPDX-License-Identifier: GPL-2.0-only */
 
+/*
+ * yes -- write "y" or the argument list forever on stdout.
+ *
+ * Relies on pish_init() resetting SIGPIPE to default so a downstream
+ * command that stops reading (head, head -1) terminates yes via SIGPIPE
+ * instead of spinning with EPIPE ignored from a parent shell.
+ */
+
 #include "pish.h"
 
 #include <string.h>

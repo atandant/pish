@@ -4,6 +4,13 @@
 
 #include <string.h>
 
+/*
+ * Basename-only test for "." and "..".  Used by rm and ls to refuse paths
+ * that would escape a directory or remove the current/parent entry by name.
+ * Does not normalize paths: rm . and rm ./. are both caught when the operand
+ * string is exactly "." or "..".
+ */
+
 int
 pish_is_dot_or_dotdot(s)
 char *s;

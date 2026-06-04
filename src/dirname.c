@@ -1,5 +1,9 @@
 /* SPDX-License-Identifier: GPL-2.0-only */
 
+/*
+ * dirname -- all but the last path component; see basename.c for the tail.
+ */
+
 #include "pish.h"
 
 #include <string.h>

@@ -4,6 +4,27 @@
 
 #include <string.h>
 
+/*
+ * Subset of POSIX getopt for single-letter options only.
+ *
+ * Supported:
+ *   -abc          clustered flags without arguments
+ *   -ovalue       argument glued to the option letter
+ *   -o value      argument in the next argv element (when opt string has ':')
+ *   --            ends option scan (returns -1, leaves pish_optind past "--")
+ *
+ * Not supported (by design -- keeps ACK builds and call sites simple):
+ *   long options (--help), optional arguments (?), permutation of operands,
+ *   and the '+' / '-' optstring prefix rules.  Commands that need unusual
+ *   parsing (cat's ignored -u, echo's literal "-n") walk argv manually.
+ *
+ * Unknown options and missing arguments return '?'.  pish_opterr exists for
+ * API symmetry but is unused: callers print their own "unknown option" text.
+ *
+ * After a '?' or '-1', the caller should not assume pish_optind points at
+ * the next operand without checking the return value and argv[pish_optind].
+ */
+
 int pish_optind = 1;
 int pish_opterr = 1;
 char *pish_optarg = 0;

@@ -1,5 +1,10 @@
 /* SPDX-License-Identifier: GPL-2.0-only */
 
+/*
+ * rmdir -- remove empty directories only (no -p tree walk).
+ * Trailing slashes are stripped before removing the final component.
+ */
+
 #include "pish.h"
 
 #include <stdlib.h>

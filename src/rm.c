@@ -11,8 +11,11 @@
 #endif
 
 /*
- * rm is deliberately non-recursive in version 0.0.1.  It refuses "." and
- * "..", rejects directories, and only -f changes missing-file handling.
+ * rm -- unlink files only (no -r).
+ *
+ * Refuses "." and ".." by operand string.  Directories are detected after
+ * unlink fails: we stat() the path to emit "is a directory" instead of a
+ * generic unlink error.  -f ignores ENOENT only; other errors are reported.
  */
 
 static int

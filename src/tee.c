@@ -6,10 +6,15 @@
 #include <unistd.h>
 
 /*
- * tee opens each output path with O_WRONLY|O_CREAT.  It does not use
- * O_NOFOLLOW: a symlink at a named output path will be followed and the
- * link target truncated (or appended to).  Treat tee output paths as
- * trusted; do not point tee at attacker-writable directories.
+ * tee -- copy stdin to stdout and to each named file.
+ *
+ * Opens outputs with O_WRONLY|O_CREAT (no O_NOFOLLOW): a symlink operand
+ * is followed and the target file is truncated or appended.  Treat paths
+ * as trusted.
+ *
+ * If one output file hits a write error, that fd is closed and skipped for
+ * the rest of the run; other outputs and stdout still receive data until
+ * stdin fails or stdout breaks.  Exit status is 1 if any failure occurred.
  */
 
 int

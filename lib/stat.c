@@ -5,6 +5,9 @@
 #include <sys/stat.h>
 
 /*
+ * ls -l mode column (this translation unit is named stat.c in the Makefile
+ * object list; it does not wrap the stat(2) syscall).
+ *
  * Formatters for the ls -l mode column.  Locale-free and byte-oriented
  * by construction.  The output for the 10-char mode string matches
  * historical BSD/SysV ls: type letter then three rwx triples, with the

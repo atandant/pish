@@ -1,5 +1,17 @@
 /* SPDX-License-Identifier: GPL-2.0-only */
 
+/*
+ * ACK linux386 directory iteration via the getdents(2) syscall.
+ *
+ * The platform libc lacks opendir/readdir.  This module implements the
+ * minimal DIR API declared in include/compat/ack-linux386/dirent.h using
+ * a single dirent buffer per DIR and kernel records in pish_linux_dirent
+ * layout.  Entries with d_ino == 0 are skipped (deleted-in-flight names).
+ *
+ * opendir uses O_NONBLOCK so a directory that is also a FIFO does not
+ * block the utility at open time (same rationale as touch's create path).
+ */
+
 #include <dirent.h>
 
 #include <errno.h>
