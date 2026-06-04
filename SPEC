@@ -2116,6 +2116,8 @@ Supported forms:
     ls -1
     ls -dl
     ls -la
+    ls -F
+    ls -lF
     ls path...
     ls -A path...
     ls -a path...
@@ -2125,6 +2127,8 @@ Supported forms:
     ls -1 path...
     ls -dl path...
     ls -la path...
+    ls -F path...
+    ls -lF path...
     ls -- path...
 
 Options:
@@ -2137,6 +2141,9 @@ Options:
         contents
     -l print a long listing: mode, link count, owner, group, size,
         modification time, and name
+    -F append a file-type indicator after each printed name:
+        '/' directory, '@' symbolic link, '|' FIFO, '=' socket,
+        '*' regular file with any execute bit set, no suffix otherwise
 
 Operands:
 
@@ -2180,6 +2187,9 @@ Behavior:
     with -l, symlink operands are printed as operands with symlink metadata
         instead of listing target directory contents
     with -l, symlink names are printed as "name -> target"
+    with -F, append the file-type indicator after the printed name; with
+        -l, append the indicator after the name field, including after a
+        symlink target in "name -> target"
     with -d, symlink operands are printed as operands
     broken symlinks are printed as operands when lstat can inspect the
         symlink itself
@@ -2208,7 +2218,6 @@ Usage errors:
 Unsupported:
 
     -R
-    -F
     -h
     color
     columns

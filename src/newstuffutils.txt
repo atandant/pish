@@ -8,4 +8,4 @@ seeing a hashtag means defer/postpone (defer is rare)
 [x] rmdir -p: remove empty parent directories after the named operand
 [x] mkdir -p: create missing parent directories and accept existing directories
 [x] rm -i: interactive removal prompt
-[ ] ls -F: append file-type indicators
+[x] ls -F: append file-type indicators

@@ -33,6 +33,23 @@
 #ifndef S_ISLNK
 #define S_ISLNK(m) (((m) & S_IFMT) == S_IFLNK)
 #endif
+#ifndef S_IFIFO
+#define S_IFIFO 0010000
+#endif
+#ifndef S_IFSOCK
+#define S_IFSOCK 0140000
+#endif
+#ifndef S_ISFIFO
+#define S_ISFIFO(m) (((m) & S_IFMT) == S_IFIFO)
+#endif
+#ifndef S_ISSOCK
+#define S_ISSOCK(m) (((m) & S_IFMT) == S_IFSOCK)
+#endif
+#ifndef S_IXUSR
+#define S_IXUSR 0100
+#define S_IXGRP 0010
+#define S_IXOTH 0001
+#endif
 
 /* LS_WRITE aborts the current listing; LS_FAIL continues other operands. */
 #define LS_OK 0
@@ -50,6 +67,7 @@ struct ls_opts {
 	int almost_all;
 	int directory;
 	int longfmt;
+	int classify;
 };
 
 struct file_kind {
@@ -132,6 +150,46 @@ char *s;
 }
 
 static int
+write_name_line(display, suffix)
+char *display;
+char suffix;
+{
+	char mark[2];
+
+	if (write_str(display) < 0)
+		return -1;
+	if (suffix != 0) {
+		mark[0] = suffix;
+		mark[1] = '\0';
+		if (write_str(mark) < 0)
+			return -1;
+	}
+	if (pish_full_write(1, "\n", 1) < 0)
+		return -1;
+	return 0;
+}
+
+/*
+ * GNU-style -F suffixes from lstat mode bits.
+ */
+static char
+type_indicator(mode)
+unsigned mode;
+{
+	if (S_ISDIR(mode))
+		return '/';
+	if (S_ISLNK(mode))
+		return '@';
+	if (S_ISFIFO(mode))
+		return '|';
+	if (S_ISSOCK(mode))
+		return '=';
+	if (S_ISREG(mode) && (mode & (S_IXUSR | S_IXGRP | S_IXOTH)))
+		return '*';
+	return 0;
+}
+
+static int
 write_field(s)
 char *s;
 {
@@ -182,9 +240,10 @@ char *path;
 }
 
 static int
-write_long_name(display, target)
+write_long_name(display, target, suffix)
 char *display;
 char *target;
+char suffix;
 {
 	if (write_str(display) < 0)
 		return -1;
@@ -194,15 +253,24 @@ char *target;
 		if (write_str(target) < 0)
 			return -1;
 	}
+	if (suffix != 0) {
+		char mark[2];
+
+		mark[0] = suffix;
+		mark[1] = '\0';
+		if (write_str(mark) < 0)
+			return -1;
+	}
 	if (pish_full_write(1, "\n", 1) < 0)
 		return -1;
 	return 0;
 }
 
 static int
-print_long(path, display)
+print_long(path, display, classify)
 char *path;
 char *display;
+int classify;
 {
 	struct stat st;
 	char *target;
@@ -210,6 +278,7 @@ char *display;
 	char nlink[32];
 	char size[32];
 	char tbuf[13];
+	char suffix;
 	time_t now;
 
 	if (lstat(path, &st) < 0) {
@@ -254,7 +323,10 @@ char *display;
 		free(target);
 		return LS_WRITE;
 	}
-	if (write_long_name(display, target) < 0) {
+	suffix = 0;
+	if (classify)
+		suffix = type_indicator((unsigned)st.st_mode);
+	if (write_long_name(display, target, suffix) < 0) {
 		free(target);
 		return LS_WRITE;
 	}
@@ -284,14 +356,27 @@ char *name;
 }
 
 static int
-print_name(path, display, longfmt)
+print_name(path, display, opts)
 char *path;
 char *display;
-int longfmt;
+struct ls_opts *opts;
 {
-	if (longfmt)
-		return print_long(path, display);
-	if (write_line(display) < 0)
+	struct stat st;
+	char suffix;
+
+	if (opts->longfmt)
+		return print_long(path, display, opts->classify);
+	if (!opts->classify) {
+		if (write_line(display) < 0)
+			return LS_WRITE;
+		return LS_OK;
+	}
+	if (lstat(path, &st) < 0) {
+		pish_warn_errno1("lstat", path);
+		return LS_FAIL;
+	}
+	suffix = type_indicator((unsigned)st.st_mode);
+	if (write_name_line(display, suffix) < 0)
 		return LS_WRITE;
 	return LS_OK;
 }
@@ -312,7 +397,7 @@ char *dirpath;
 		path = a->v[i];
 		if (dirpath != 0 && opts->longfmt)
 			path = join_path(dirpath, a->v[i]);
-		r = print_name(path, a->v[i], opts->longfmt);
+		r = print_name(path, a->v[i], opts);
 		if (dirpath != 0 && opts->longfmt)
 			free(path);
 		if (r == LS_WRITE)
@@ -437,7 +522,8 @@ char **argv;
 	opts.almost_all = 0;
 	opts.directory = 0;
 	opts.longfmt = 0;
-	while ((c = pish_getopt(argc, argv, "1Aadl")) != -1) {
+	opts.classify = 0;
+	while ((c = pish_getopt(argc, argv, "1AadlF")) != -1) {
 		if (c == 'a')
 			opts.all = 1;
 		else if (c == 'A')
@@ -448,6 +534,8 @@ char **argv;
 			opts.directory = 1;
 		else if (c == 'l')
 			opts.longfmt = 1;
+		else if (c == 'F')
+			opts.classify = 1;
 		else {
 			pish_warn("unknown option");
 			return 2;
@@ -456,7 +544,7 @@ char **argv;
 
 	if (pish_optind == argc) {
 		if (opts.directory)
-			r = print_name(".", ".", opts.longfmt);
+			r = print_name(".", ".", &opts);
 		else
 			r = list_dir(".", &opts);
 		if (r == LS_WRITE) {
