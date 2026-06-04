@@ -1,0 +1,59 @@
+#!/bin/sh
+
+PISH_TEST_NAME=head-basic
+. "$PISH_TEST_LIB"
+
+make_file "$tmp/a" "1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+"
+make_file "$tmp/b" "x
+y
+"
+
+want_text "$tmp/want" "1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+"
+check_stdout_file "head default ten lines" 0 "$tmp/want" \
+	"$PISH_ROOT/bin/head" "$tmp/a"
+
+want_text "$tmp/want" "1
+2
+"
+check_stdout_file "head -n separate" 0 "$tmp/want" \
+	"$PISH_ROOT/bin/head" -n 2 "$tmp/a"
+
+want_text "$tmp/want" "1
+2
+3
+"
+check_stdout_file "head -n attached" 0 "$tmp/want" \
+	"$PISH_ROOT/bin/head" -n3 "$tmp/a"
+
+want_text "$tmp/want" ""
+check_stdout_file "head -n0 prints nothing" 0 "$tmp/want" \
+	"$PISH_ROOT/bin/head" -n0 "$tmp/a"
+
+want_text "$tmp/want" "1
+x
+"
+check_stdout_file "head multiple files concatenate without headers" 0 "$tmp/want" \
+	"$PISH_ROOT/bin/head" -n1 "$tmp/a" "$tmp/b"
+
+finish
