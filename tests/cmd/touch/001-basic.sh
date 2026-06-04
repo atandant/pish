@@ -1,0 +1,31 @@
+#!/bin/sh
+
+PISH_TEST_NAME=touch-basic
+. "$PISH_TEST_LIB"
+
+check_empty_output "touch creates one file" 0 \
+	"$PISH_ROOT/bin/touch" "$tmp/one"
+if test -f "$tmp/one"; then ok "created file exists"; else not_ok "created file exists"; fi
+
+check_empty_output "touch creates multiple files" 0 \
+	"$PISH_ROOT/bin/touch" "$tmp/a" "$tmp/b"
+if test -f "$tmp/a" && test -f "$tmp/b"; then
+	ok "multiple created files exist"
+else
+	not_ok "multiple created files exist"
+fi
+
+make_file "$tmp/a" "keep
+"
+check_empty_output "touch preserves existing file contents" 0 \
+	"$PISH_ROOT/bin/touch" "$tmp/a"
+want_text "$tmp/want" "keep
+"
+assert_cmp "existing file contents remain" "$tmp/a" "$tmp/want"
+
+mkdir "$tmp/dir"
+check_empty_output "touch updates directory operand" 0 \
+	"$PISH_ROOT/bin/touch" "$tmp/dir"
+if test -d "$tmp/dir"; then ok "directory operand remains directory"; else not_ok "directory operand remains directory"; fi
+
+finish
