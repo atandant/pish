@@ -5,6 +5,8 @@ PISH_TEST_NAME=head-options-stdin
 
 make_file "$tmp/-n" "dash
 "
+make_file "$tmp/-c" "bytes
+"
 make_file "$tmp/in" "s1
 s2
 s3
@@ -14,6 +16,10 @@ want_text "$tmp/want" "dash
 "
 check_stdout_file "head -- allows option-looking filename" 0 "$tmp/want" \
 	"$PISH_ROOT/bin/head" -- "$tmp/-n"
+
+want_text "$tmp/want" "by"
+check_stdout_file "head -c -- allows option-looking filename" 0 "$tmp/want" \
+	"$PISH_ROOT/bin/head" -c2 -- "$tmp/-c"
 
 want_text "$tmp/want" "s1
 "

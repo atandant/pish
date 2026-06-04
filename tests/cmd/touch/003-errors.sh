@@ -25,4 +25,14 @@ else
 	not_ok "touch continues after non-directory parent"
 fi
 
+make_file "$tmp/after-c" "after
+"
+"$PISH_ROOT/bin/touch" -c "$tmp/notparent/file/child" "$tmp/after-c" >"$tmp/out" 2>"$tmp/err"
+got=$?
+if test "$got" -eq 1 && test -f "$tmp/after-c" && test -s "$tmp/err" && test ! -s "$tmp/out"; then
+	ok "touch -c still reports non-directory parent"
+else
+	not_ok "touch -c still reports non-directory parent"
+fi
+
 finish

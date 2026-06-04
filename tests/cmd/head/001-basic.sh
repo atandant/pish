@@ -91,6 +91,12 @@ want_text "$tmp/want" "1
 check_stdout_file "head count larger than file prints whole file" 0 "$tmp/want" \
 	"$PISH_ROOT/bin/head" -n20 "$tmp/a"
 
+want_text "$tmp/want" "x
+y
+"
+check_stdout_file "head -c count larger than file prints whole file" 0 "$tmp/want" \
+	"$PISH_ROOT/bin/head" -c20 "$tmp/b"
+
 make_file "$tmp/nonl" "abc"
 want_text "$tmp/want" "abc"
 check_stdout_file "head preserves no-final-newline input" 0 "$tmp/want" \

@@ -34,6 +34,7 @@ int no_create;
 		pish_warn_errno1("utime", name);
 		return 1;
 	}
+	/* -c suppresses the normal missing-file create path only. */
 	if (no_create)
 		return 0;
 

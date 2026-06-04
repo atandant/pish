@@ -1817,7 +1817,7 @@ Exit status:
     2 on usage error
 
 Unsupported:
-    none beyond unsupported general options
+
     -q
     -v
     negative counts
@@ -1965,7 +1965,7 @@ Options:
 Behavior:
 
     create file if missing
-    with -c, do not create missing files
+    with -c, do not create missing files and do not diagnose ENOENT
     update access and modification time if possible
     process multiple operands
     report partial failures
