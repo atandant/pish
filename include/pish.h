@@ -29,6 +29,19 @@ void pish_warn_errno(char *s);
 void pish_warn_errno1(char *s, char *a);
 
 /*
+ * Write a string to stderr with EINTR retry.  Returns 0 on success, -1 on
+ * failure (also calls pish_stderr_failed()).  Used for non-diagnostic stderr
+ * output such as rm -i prompts.
+ */
+int pish_err_write(char *s);
+
+/*
+ * Write s to stderr with each single quote escaped as '\'' for embedding
+ * inside single-quoted text.  Returns 0 or -1 like pish_err_write.
+ */
+int pish_err_write_sqquoted(char *s);
+
+/*
  * Internal: error.c calls this when a stderr write fails so that
  * an atexit hook installed by pish_init() can override an otherwise
  * successful exit status with 1.  Not intended for command use.
@@ -56,6 +69,13 @@ int pish_parse_ulong(char *s, unsigned long *out);
 int pish_full_write(int fd, char *buf, unsigned n);
 int pish_read_retry(int fd, char *buf, unsigned n);
 int pish_copy_fd(int in, int out);
+
+/*
+ * Read one line from fd into buf (NUL-terminated).  Sets *overlong when more
+ * than cap-1 bytes precede the newline; additional bytes are read until the
+ * newline or EOF.  Returns 0 on success, -1 on read error.
+ */
+int pish_read_line(int fd, char *buf, unsigned cap, int *overlong);
 
 int pish_is_dot_or_dotdot(char *s);
 int pish_parse_octal_mode(char *s, unsigned *out);

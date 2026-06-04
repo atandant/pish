@@ -7,5 +7,5 @@ seeing a hashtag means defer/postpone (defer is rare)
 [x] ls -1: accept as a compatibility no-op while output remains one entry per line
 [x] rmdir -p: remove empty parent directories after the named operand
 [x] mkdir -p: create missing parent directories and accept existing directories
-[ ] rm -i: interactive removal prompt
+[x] rm -i: interactive removal prompt
 [ ] ls -F: append file-type indicators

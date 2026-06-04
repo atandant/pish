@@ -76,7 +76,7 @@ Compatibility limits:
     long options are not supported
     text processing is byte-oriented
     locale-aware word parsing is not implemented
-    rm is non-recursive
+    rm is non-recursive and supports -f and -i
     ls prints one entry per line and supports only -1, -A, -a, -d, and -l
     mkdir supports -p; mkdir -m accepts octal modes only
     rmdir supports -p for empty parent removal

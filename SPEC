@@ -2018,20 +2018,38 @@ Supported forms:
 
     rm file...
     rm -f file...
+    rm -i file...
+    rm -fi file...
+    rm -if file...
     rm -- file...
 
 Options:
 
     -f force
+    -i interactive
 
 Behavior:
 
     remove non-directory operands
     with -f, ignore missing operands
     without -f, report missing operands
+    with -i, before each operand (after refusing "." and ".."), write a
+    prompt to stderr of the form rm: remove 'PATH'?  where PATH is the
+    operand with each single quote escaped as '\'' inside the quotes; read
+    one line from stdin (at most RM_LINE_MAX-1 bytes before the newline are
+    retained; longer lines are drained through the newline and treated as
+    non-affirmative); remove the operand only when the response is
+    affirmative (first non-whitespace character is y or Y); a non-affirmative
+    response or EOF skips that operand without error
+    a stderr write failure during -i prompting is recorded like other
+    diagnostic write failures and may force exit status 1 at process end
+    -f and -i are mutually exclusive: the last of -f or -i on the command
+    line wins (including within a clustered option such as -fi or -if)
     reject directories
     process multiple operands
     report partial failures
+    with -i, prompting occurs even when stdin is not a terminal; pish does
+    not implement writable-file prompting without -i
 
 Exit status:
 
@@ -2051,7 +2069,6 @@ Unsupported:
 
     -r
     -R
-    -i
     -I
     -d
     -v

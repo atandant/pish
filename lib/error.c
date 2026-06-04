@@ -12,38 +12,27 @@
 #include <string.h>
 #include <unistd.h>
 
-/*
- * Write a string to stderr, retrying on EINTR.  Any other failure
- * is recorded via pish_stderr_failed() so that the process exit
- * status reflects the lost diagnostic even if the caller would
- * otherwise return success.  We deliberately do not propagate the
- * error to the caller: diagnostic helpers must remain easy to use.
- */
+int
+pish_err_write(s)
+char *s;
+{
+	unsigned n;
+
+	if (s == 0)
+		return 0;
+	n = (unsigned)strlen(s);
+	if (pish_full_write(2, s, n) < 0) {
+		pish_stderr_failed();
+		return -1;
+	}
+	return 0;
+}
+
 static void
 ewrite(s)
 char *s;
 {
-	int n;
-	int r;
-
-	if (s == 0)
-		return;
-	n = (int)strlen(s);
-	while (n > 0) {
-		r = write(2, s, n);
-		if (r < 0) {
-			if (errno == EINTR)
-				continue;
-			pish_stderr_failed();
-			return;
-		}
-		if (r == 0) {
-			pish_stderr_failed();
-			return;
-		}
-		s += r;
-		n -= r;
-	}
+	(void)pish_err_write(s);
 }
 
 void

@@ -99,3 +99,38 @@ int out;
 			return -2;
 	}
 }
+
+int
+pish_read_line(fd, buf, cap, overlong)
+int fd;
+char *buf;
+unsigned cap;
+int *overlong;
+{
+	unsigned n;
+	int r;
+	char c;
+
+	if (cap == 0 || overlong == 0)
+		return -1;
+	*overlong = 0;
+	n = 0;
+	for (;;) {
+		r = pish_read_retry(fd, &c, 1);
+		if (r < 0)
+			return -1;
+		if (r == 0) {
+			buf[n] = '\0';
+			return 0;
+		}
+		if (c == '\n') {
+			buf[n] = '\0';
+			return 0;
+		}
+		if (n + 1 < cap) {
+			buf[n] = c;
+			n++;
+		} else
+			*overlong = 1;
+	}
+}

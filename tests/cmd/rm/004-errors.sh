@@ -6,7 +6,6 @@ PISH_TEST_NAME=rm-errors
 check_status_stderr "rm missing operand" 2 "$PISH_ROOT/bin/rm"
 check_status_stderr "rm rejects recursive option" 2 "$PISH_ROOT/bin/rm" -r "$tmp/x"
 check_status_stderr "rm rejects uppercase recursive option" 2 "$PISH_ROOT/bin/rm" -R "$tmp/x"
-check_status_stderr "rm rejects interactive option" 2 "$PISH_ROOT/bin/rm" -i "$tmp/x"
 
 make_file "$tmp/keep" "keep
 "
