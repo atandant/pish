@@ -7,6 +7,14 @@ include $(CONFIG)
 
 DEPFLAGS ?= -MMD -MP
 
+# Canonical-compiler portability gate.  `make test` builds and links the whole
+# tree under the ACK linux386 profile before running the gcc test suite, so a
+# regression like a syscall wrapper missing from the compat layer fails loudly
+# instead of slipping past the host build.  When the ACK compiler is absent the
+# gate is skipped with a clear notice rather than silently treated as passed.
+ACK_CONFIG ?= config.ack-linux386.mk
+ACK_CC ?= toolchain/ack/bin/ack
+
 COMMANDS = true false echo cat pwd basename dirname yes wc head tee mkdir rmdir touch rm ls chmod
 LIB_OBJS = obj/prog.o obj/error.o obj/getopt.o obj/io.o obj/xalloc.o obj/xstrtol.o obj/path.o obj/mode.o obj/dir.o obj/stat.o obj/time.o obj/idname.o $(COMPAT_OBJS)
 BINS = bin/true bin/false bin/echo bin/cat bin/pwd bin/basename bin/dirname bin/yes bin/wc bin/head bin/tee bin/mkdir bin/rmdir bin/touch bin/rm bin/ls bin/chmod
@@ -44,7 +52,23 @@ tests/obj/%.o: tests/src/%.c
 	mkdir -p tests/obj
 	$(CC) $(CFLAGS) $(DEPFLAGS) -c -o $@ tests/src/$*.c
 
-test: all $(TEST_BINS)
+# Build and link the whole tree under the canonical ACK profile.  A failure
+# here (for example "Undefined: _umask") means a command reached for an
+# interface the compat layer does not provide; that must block the suite.
+ack-gate:
+	@if test -x "$(ACK_CC)"; then \
+		echo "=== ACK linux386 portability gate ==="; \
+		$(MAKE) CONFIG=$(ACK_CONFIG) clean || exit 1; \
+		$(MAKE) CONFIG=$(ACK_CONFIG) all || { \
+			echo "=== ACK gate: FAILED ===" >&2; exit 1; }; \
+		$(MAKE) CONFIG=$(ACK_CONFIG) clean || exit 1; \
+		echo "=== ACK gate: ok ==="; \
+	else \
+		echo "=== ACK gate: SKIPPED ($(ACK_CC) not found; ACK NOT verified) ==="; \
+	fi
+
+test: ack-gate
+	@$(MAKE) all $(TEST_BINS)
 	@case "$(BWRAP_TEST)" in \
 		true) sh tests/bwrap-test.sh ;; \
 		false) sh tests/run.sh ;; \
@@ -66,7 +90,8 @@ help:
 	@echo "pish make targets"
 	@echo ""
 	@echo "  make, make all     build all utilities under bin/"
-	@echo "  make test          build and run the POSIX sh test suite"
+	@echo "  make test          run the ACK portability gate, then the test suite"
+	@echo "  make ack-gate      build+link the tree under ACK (skipped if absent)"
 	@echo "  make install       install binaries to \$$(DESTDIR)\$$(PREFIX)/bin"
 	@echo "  make clean         remove binaries, objects, and .d dependency files"
 	@echo "  make help          show this message"
@@ -87,7 +112,7 @@ help:
 	@echo "  make CONFIG=config.ack-linux386.mk clean all test"
 	@echo "  make configure && make CONFIG=config.autogen.mk test"
 
-.PHONY: all test install clean configure probe help
+.PHONY: all ack-gate test install clean configure probe help
 
 -include $(wildcard obj/*.d)
 -include $(wildcard obj/compat/ack-linux386/*.d)
