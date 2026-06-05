@@ -81,6 +81,16 @@ int pish_is_dot_or_dotdot(char *s);
 int pish_parse_octal_mode(char *s, unsigned *out);
 
 /*
+ * Resolve a chmod-style mode operand.  s is octal (absolute; base ignored)
+ * or a symbolic list applied to base's permission bits.  umask_val is the
+ * process umask, applied only to symbolic clauses that omit the who list.
+ * Accepts who [ugoa], ops + - =, and perms [rwx]; the X perm, the s/t
+ * special-bit letters, and the u/g/o class-copy form are not yet supported.
+ * Returns 0 on success, -1 if the operand is malformed.
+ */
+int pish_apply_mode(char *s, unsigned base, unsigned umask_val, unsigned *out);
+
+/*
  * Directory iteration.  Opaque to callers; allocated by pish_dir_open
  * and freed by pish_dir_close.  pish_dir_next returns the next entry
  * name (including "." and "..") or 0 at end of directory or on error.

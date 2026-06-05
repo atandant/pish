@@ -7,15 +7,15 @@ include $(CONFIG)
 
 DEPFLAGS ?= -MMD -MP
 
-COMMANDS = true false echo cat pwd basename dirname yes wc head tee mkdir rmdir touch rm ls
+COMMANDS = true false echo cat pwd basename dirname yes wc head tee mkdir rmdir touch rm ls chmod
 LIB_OBJS = obj/prog.o obj/error.o obj/getopt.o obj/io.o obj/xalloc.o obj/xstrtol.o obj/path.o obj/mode.o obj/dir.o obj/stat.o obj/time.o obj/idname.o $(COMPAT_OBJS)
-BINS = bin/true bin/false bin/echo bin/cat bin/pwd bin/basename bin/dirname bin/yes bin/wc bin/head bin/tee bin/mkdir bin/rmdir bin/touch bin/rm bin/ls
+BINS = bin/true bin/false bin/echo bin/cat bin/pwd bin/basename bin/dirname bin/yes bin/wc bin/head bin/tee bin/mkdir bin/rmdir bin/touch bin/rm bin/ls bin/chmod
 LINK_SRCS ?=
 BWRAP_TEST ?= true
 
 # Library test helpers built only for `make test`; never installed.
 # See SPEC §42 (library unit tests).
-TEST_SRCS = tests/src/t_parse_mode.c tests/src/t_fmt_mode.c tests/src/t_fmt_time.c tests/src/t_dir.c tests/src/t_idname.c tests/src/t_compat.c
+TEST_SRCS = tests/src/t_parse_mode.c tests/src/t_apply_mode.c tests/src/t_fmt_mode.c tests/src/t_fmt_time.c tests/src/t_dir.c tests/src/t_idname.c tests/src/t_compat.c
 TEST_BINS = $(TEST_SRCS:tests/src/%.c=tests/bin/%)
 
 all: $(BINS)
