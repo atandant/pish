@@ -10,6 +10,7 @@
 
 #define PISH_NR_CHMOD 15
 #define PISH_NR_MKDIR 39
+#define PISH_NR_UMASK 60
 #define PISH_NR_STAT 106
 #define PISH_NR_LSTAT 107
 #define PISH_NR_FSTAT 108
@@ -56,4 +57,11 @@ const char *path;
 mode_t mode;
 {
 	return (int)_syscall(PISH_NR_MKDIR, (pish_quad)path, (pish_quad)mode, 0);
+}
+
+mode_t
+umask(mask)
+mode_t mask;
+{
+	return (mode_t)_syscall(PISH_NR_UMASK, (pish_quad)mask, 0, 0);
 }
